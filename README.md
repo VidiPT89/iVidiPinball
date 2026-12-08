@@ -4,7 +4,7 @@
 
 # iVidiPinball 🎱
 
-> A native iOS & macOS pinball machine in the style of the 90s tables: one neon playfield, six chained missions, multiball and a wizard mode.
+> Pinball, one flip at a time. Time stops while the ball is on the flipper: choose where to strike it and how hard, and light the whole board in as few flips as you can. With a full 90s-style table for when you want the reflexes back. Native on iOS and macOS.
 
 [![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/iVidiPinball/issues)
 [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/iVidiPinball/issues)
@@ -16,6 +16,10 @@
 
 ## ✨ Features
 
+- ✅ **Stop-Time**: turn-based pinball puzzles. 30 boards in five chapters (targets, drop targets, bumpers, keys and doors, warps), an aiming line that shows the first three bounces, undo and hints
+- ✅ **A board of the day**, generated on the device from the date, the same for everyone, with a streak
+- ✅ **A proved minimum for every board**: a deterministic physics engine written for this mode, and a breadth-first solver that tries every flip a player could make
+- ✅ **Playable without reflexes**: nothing is timed, and the aiming line is also described in words for VoiceOver
 - ✅ **Flipper Academy**: six drills for the skills real players learn (cradle, dead-flipper catch, tap pass, ramp, drop-target and jackpot-target shots), judged on the real table, with the reason for every miss, catch timing in milliseconds, a blade guide that charts where along the flipper you flipped, slow motion and bronze/silver/gold mastery
 - ✅ A full 90s playfield — three pop bumpers, two slingshots, a five-target drop bank, four standup targets, two ramps, two orbits, a spinner, two saucers, a magnet and the P-I-N-B rollover lanes
 - ✅ Two flippers on real pin joints, as on the classic 90s tables, a pull-and-release plunger, and a nudge that tilts the table if you push your luck three times in two seconds
@@ -39,7 +43,8 @@
 |----------|------------|
 | Language | Swift 6 (strict concurrency) |
 | UI | SwiftUI |
-| Physics & Rendering | SpriteKit |
+| Classic table | SpriteKit physics and rendering |
+| Stop-Time | Own fixed-step simulation and solver, SwiftUI Canvas |
 | Audio | AVFoundation (synthesized SFX and music) |
 | Haptics | Core Haptics |
 | Project | XcodeGen |
@@ -67,11 +72,11 @@ Pick the `iVidiPinball-iOS` or `iVidiPinball-macOS` scheme and run (`⌘R`).
 
 ## 📖 Usage
 
-1. Watch the splash screen, then choose **Play** from the main menu
+1. Watch the splash screen, then choose **Stop-Time** for the puzzles: drag on the board to aim along the flipper, pick tap, half or full, and press **Flip**. The rest of this list is about the **Classic Table**
 2. Drag down anywhere and release to pull the plunger — the further you pull, the harder the ball is launched
 3. Tap the left or right half of the screen for that flipper
 4. Flick a finger sideways while holding a flipper to nudge the table. Three nudges in two seconds cause a **TILT** and cost you the ball
-5. Open the **Flipper Academy** from the menu to practise one skill at a time: ten attempts per drill, with a coaching line after each one
+5. Open the **Academy** from the menu to practise one skill at a time: ten attempts per drill, with a coaching line after each one
 6. Shoot a saucer to start a mission. Finish all six to unlock **Final Shot**, and clear **Lock 3** to start multiball
 7. Chain ramps and orbits within four seconds to build the combo up to 8×, and complete the **P-I-N-B** lanes to raise the player multiplier up to 5×
 8. On the Mac: `←` / `→` flippers, `Space` hold and release to launch, `N` / `M` nudge, `Esc` pause

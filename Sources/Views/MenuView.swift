@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuView: View {
 
+    let onPuzzles: () -> Void
     let onPlay: () -> Void
     let onAcademy: () -> Void
     let onOpen: (Panel) -> Void
@@ -31,11 +32,19 @@ struct MenuView: View {
                 Spacer(minLength: 20)
 
                 VStack(spacing: 12) {
+                    NeonButton(title: settings.t("menu.puzzles"),
+                               systemImage: "hourglass",
+                               kind: .primary,
+                               action: onPuzzles)
+                    Text(settings.t("menu.puzzlesSubtitle"))
+                        .font(Typography.body(13))
+                        .foregroundStyle(palette.dimColor)
+                        .padding(.bottom, 6)
+
                     NeonButton(title: settings.t("menu.play"),
                                systemImage: "play.fill",
-                               kind: .primary,
+                               kind: .secondary,
                                action: onPlay)
-
                     NeonButton(title: settings.t("menu.academy"),
                                systemImage: "graduationcap.fill",
                                kind: .secondary,

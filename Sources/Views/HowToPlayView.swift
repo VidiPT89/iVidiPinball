@@ -6,6 +6,7 @@ struct HowToPlayView: View {
     @Environment(\.palette) private var palette
 
     private let topics: [(key: String, icon: String)] = [
+        ("puzzle", "hourglass"),
         ("basics", "circle.fill"),
         ("controls", "hand.tap.fill"),
         ("tilt", "exclamationmark.triangle.fill"),

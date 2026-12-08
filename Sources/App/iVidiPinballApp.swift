@@ -28,6 +28,8 @@ struct iVidiPinballApp: App {
 enum Screen: Equatable {
     case splash
     case menu
+    case puzzles
+    case puzzle(PuzzleBoard)
     case game
     case academy
     case drill(DrillID)
@@ -66,10 +68,23 @@ struct RootView: View {
 
             case .menu:
                 MenuView(
+                    onPuzzles: { advance(to: .puzzles) },
                     onPlay: { advance(to: .game) },
                     onAcademy: { advance(to: .academy) },
                     onOpen: { panel = $0 })
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
+
+            case .puzzles:
+                PuzzleListView(onBoard: { advance(to: .puzzle($0)) },
+                               onBack: { advance(to: .menu) })
+                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+
+            case .puzzle(let board):
+                PuzzleView(board: board, audio: audio, haptics: haptics,
+                           onNext: { advance(to: .puzzle($0)) },
+                           onBack: { advance(to: .puzzles) })
+                    .id(board.id)
+                    .transition(.opacity)
 
             case .game:
                 GameView(audio: audio, haptics: haptics,
@@ -135,6 +150,9 @@ struct RootView: View {
     /// The title card, unless a debug flag asks for a game or a panel.
     private static var firstScreen: Screen {
         if QAFlags.panel != nil { return .menu }
+        if let board = QAFlags.puzzle { return .puzzle(board) }
+        if QAFlags.puzzles { return .puzzles }
+        if QAFlags.menu { return .menu }
         if let drill = QAFlags.drill { return .drill(drill) }
         if QAFlags.academy { return .academy }
         return QAFlags.startsInGame ? .game : .splash

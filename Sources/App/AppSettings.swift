@@ -121,10 +121,33 @@ final class AppSettings {
         DrillID.allCases.reduce(0) { $0 + record(for: $1).stars }
     }
 
+    // MARK: - Stop-Time
+
+    func puzzleRecord(_ id: String) -> PuzzleRecord? { saved.puzzles[id] }
+
+    func recordPuzzle(_ id: String, _ record: PuzzleRecord) {
+        if saved.puzzles[id] == nil {
+            saved.puzzles[id] = record
+        } else {
+            saved.puzzles[id]?.improve(with: record)
+        }
+        persist()
+    }
+
+    /// Stars on the boards that ship with the game; daily boards are extra.
+    var puzzleStars: Int {
+        PuzzleLibrary.boards.reduce(0) { $0 + (saved.puzzles[$1.id]?.stars ?? 0) }
+    }
+
+    var dailyStreak: Int {
+        DailyStreak.length(solved: Set(saved.puzzles.keys), today: Date())
+    }
+
     func clearRecords() {
         saved.highScores.removeAll()
         saved.lifetime = LifetimeStats()
         saved.academy.removeAll()
+        saved.puzzles.removeAll()
         persist()
     }
 

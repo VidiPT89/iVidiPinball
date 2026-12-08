@@ -19,6 +19,14 @@ enum QAFlags {
     /// `IVIDIPINBALL_ACADEMY=1` opens the Academy list.
     static var academy: Bool { value("IVIDIPINBALL_ACADEMY") != nil }
 
+    /// `IVIDIPINBALL_PUZZLES=1` opens the Stop-Time list and
+    /// `IVIDIPINBALL_PUZZLE=drops-4` (any board id) opens that board.
+    static var puzzles: Bool { value("IVIDIPINBALL_PUZZLES") != nil }
+    static var puzzle: PuzzleBoard? {
+        value("IVIDIPINBALL_PUZZLE").flatMap { id in PuzzleLibrary.boards.first { $0.id == id } }
+    }
+    static var menu: Bool { value("IVIDIPINBALL_MENU") != nil }
+
     private static func value(_ name: String) -> String? {
         #if DEBUG
         ProcessInfo.processInfo.environment[name]

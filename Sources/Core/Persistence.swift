@@ -70,6 +70,8 @@ struct SavedData: Codable, Equatable {
     var lifetime = LifetimeStats()
     /// Flipper Academy progress, keyed by `DrillID.rawValue`.
     var academy: [String: DrillRecord] = [:]
+    /// Solved Stop-Time boards, keyed by `PuzzleBoard.id`.
+    var puzzles: [String: PuzzleRecord] = [:]
 
     static let highScoreCount = 10
 
@@ -130,6 +132,7 @@ extension SavedData {
         highScores = try c.decodeIfPresent([HighScore].self, forKey: .highScores) ?? []
         lifetime = try c.decodeIfPresent(LifetimeStats.self, forKey: .lifetime) ?? LifetimeStats()
         academy = (try? c.decodeIfPresent([String: DrillRecord].self, forKey: .academy)) ?? [:]
+        puzzles = (try? c.decodeIfPresent([String: PuzzleRecord].self, forKey: .puzzles)) ?? [:]
     }
 }
 

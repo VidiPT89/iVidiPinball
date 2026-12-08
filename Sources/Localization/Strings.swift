@@ -12,7 +12,7 @@ enum Strings {
     static let all: [String: Pair] = {
         var table: [String: Pair] = [:]
         for group in [common, menu, hud, missions, settings, gameOver, highScores, howTo, about, a11y,
-                      academy, drills] {
+                      academy, drills, puzzle] {
             table.merge(group) { _, new in new }
         }
         return table
@@ -24,13 +24,16 @@ enum Strings {
     ]
 
     static let menu: [String: Pair] = [
-        "menu.tagline": ("Mesa de arcade em néon", "A neon arcade table"),
-        "menu.play": ("Jogar", "Play"),
+        "menu.tagline": ("Pinball, um toque de cada vez", "Pinball, one flip at a time"),
+        "menu.puzzles": ("Tempo Parado", "Stop-Time"),
+        "menu.puzzlesSubtitle": ("Pensa no tiro. Depois carrega no flipper.",
+                                 "Think the shot through. Then flip."),
+        "menu.play": ("Mesa clássica", "Classic Table"),
         "menu.highScores": ("Recordes", "High Scores"),
         "menu.howToPlay": ("Como jogar", "How to Play"),
         "menu.settings": ("Definições", "Settings"),
         "menu.about": ("Sobre", "About"),
-        "menu.academy": ("Academia de Flippers", "Flipper Academy"),
+        "menu.academy": ("Academia", "Academy"),
         "menu.academySubtitle": ("Aprende as técnicas dos jogadores a sério",
                                  "Learn the skills real players use"),
     ]
@@ -137,7 +140,11 @@ enum Strings {
 
     static let howTo: [String: Pair] = [
         "howto.title": ("Como jogar", "How to Play"),
-        "howto.basics.title": ("O básico", "The basics"),
+        "howto.puzzle.title": ("Tempo Parado", "Stop-Time"),
+        "howto.puzzle.body": (
+            "A bola está sempre presa num flipper e o tempo só anda quando carregas. Arrasta na mesa para escolher onde bates na lâmina: junto à base a bola sobe pelo mesmo lado, junto à ponta atravessa a mesa. Escolhe a força. A linha mostra os 3 primeiros ressaltos, o resto é contigo. Acende tudo o que está a amarelo com o mínimo de toques. Se a bola cair no vermelho, a jogada é anulada mas o toque conta. No teclado: setas para apontar e mudar a força, espaço para bater, Z para anular.",
+            "The ball is always held on a flipper, and time only runs when you flip. Drag on the board to choose where on the blade you strike: near the base the ball goes up its own side, near the tip it goes right across. Choose how hard. The line shows the first 3 bounces; the rest is up to you. Light everything yellow in as few flips as you can. Lose the ball in the red and the shot is undone, but the flip counts. On a keyboard: arrows to aim and change power, space to flip, Z to undo."),
+        "howto.basics.title": ("Mesa clássica: o básico", "Classic Table: the basics"),
         "howto.basics.body": (
             "Tens 3 bolas por partida, ou 5 se mudares nas Definições. Arrasta para baixo e larga para lançar. Mantém a bola viva com os flippers e faz pontos em tudo o que acertares.",
             "You get 3 balls a game, or 5 if you change it in Settings. Drag down and release to launch. Keep the ball alive with the flippers and score off everything you hit."),
@@ -185,6 +192,88 @@ enum Strings {
         "about.version": ("Versão", "Version"),
         "about.privacy": ("Privacidade", "Privacy"),
         "about.credits": ("Feito em Cascais, Portugal.", "Made in Cascais, Portugal."),
+    ]
+
+    static let puzzle: [String: Pair] = [
+        "puzzle.title": ("Tempo Parado", "Stop-Time"),
+        "puzzle.intro": (
+            "Pinball sem reflexos. A bola espera por ti: escolhe onde bates e com que força, e acende tudo com o mínimo de toques.",
+            "Pinball without reflexes. The ball waits for you: choose where you strike it and how hard, and light everything in as few flips as you can."),
+        "puzzle.daily": ("Mesa do dia", "Board of the day"),
+        "puzzle.dailyBody": ("Uma mesa nova todos os dias, igual para toda a gente.",
+                             "A new board every day, the same one for everybody."),
+        "puzzle.streak": ("Dias seguidos: %d", "Days in a row: %d"),
+        "puzzle.chapter.targets": ("Alvos", "Targets"),
+        "puzzle.chapter.drops": ("Alvos que caem", "Drop targets"),
+        "puzzle.chapter.bumpers": ("Bumpers", "Bumpers"),
+        "puzzle.chapter.doors": ("Chaves e portas", "Keys and doors"),
+        "puzzle.chapter.warps": ("Portais", "Warps"),
+        "puzzle.fewest": ("Mínimo possível: %d", "Fewest possible: %d"),
+        "puzzle.lit": ("acesos", "lit"),
+        "puzzle.flips": ("toques", "flips"),
+        "puzzle.flip": ("Bater", "Flip"),
+        "puzzle.undo": ("Anular a última jogada", "Undo the last flip"),
+        "puzzle.hint": ("Dica", "Hint"),
+        "puzzle.restart": ("Recomeçar", "Restart"),
+        "puzzle.power.0": ("Toque", "Tap"),
+        "puzzle.power.1": ("Médio", "Half"),
+        "puzzle.power.2": ("Forte", "Full"),
+        "puzzle.aim": ("A bola vai a: %@", "The ball goes to: %@"),
+        "puzzle.aim.nothing": ("A bola não bate em nada", "The ball hits nothing"),
+        "puzzle.piece.wall": ("parede", "wall"),
+        "puzzle.piece.rubber": ("borracha", "rubber"),
+        "puzzle.piece.post": ("poste", "post"),
+        "puzzle.piece.bumper": ("bumper", "bumper"),
+        "puzzle.piece.target": ("alvo", "target"),
+        "puzzle.piece.drop": ("alvo que cai", "drop target"),
+        "puzzle.piece.lane": ("luz", "lamp"),
+        "puzzle.piece.key": ("chave", "key"),
+        "puzzle.piece.door": ("porta", "door"),
+        "puzzle.piece.oneWay": ("passagem só para baixo", "one-way gate"),
+        "puzzle.piece.warp": ("portal", "warp"),
+        "puzzle.notice.drained": ("Bola perdida. A jogada foi anulada, mas o toque conta.",
+                                  "Ball lost. The shot is undone, but the flip counts."),
+        "puzzle.notice.stalled": ("A bola ficou presa e voltou ao flipper.",
+                                  "The ball came to rest and went back to the flipper."),
+        "puzzle.notice.noHint": ("Não encontrei saída a partir daqui. Anula ou recomeça.",
+                                 "I can find no way out from here. Undo or restart."),
+        "puzzle.lesson.targets.1": (
+            "Arrasta na mesa para apontar. Faz a linha passar pela luz amarela e carrega em Bater.",
+            "Drag on the board to aim. Run the line through the yellow lamp, then press Flip."),
+        "puzzle.lesson.targets.2": (
+            "A linha só mostra 3 ressaltos. Um bom toque acende mais do que um alvo.",
+            "The line only shows 3 bounces. A good flip lights more than one target."),
+        "puzzle.lesson.drops.1": (
+            "Estes alvos caem quando lhes acertas e deixam o caminho livre.",
+            "These targets fall when you hit them and leave the way open."),
+        "puzzle.lesson.drops.2": (
+            "A ordem conta: um alvo de pé também serve de tabela.",
+            "Order matters: a target still standing is also something to bounce off."),
+        "puzzle.lesson.bumpers.1": (
+            "Os bumpers devolvem a bola com força, por muito devagar que ela chegue.",
+            "Bumpers throw the ball back hard, however slowly it arrives."),
+        "puzzle.lesson.bumpers.2": (
+            "Um toque fraco num bumper pode chegar mais longe do que um tiro forte.",
+            "A soft tap into a bumper can go further than a full shot."),
+        "puzzle.lesson.doors.1": (
+            "Passa pela chave verde para abrir a porta. Fica aberta até ao fim.",
+            "Roll over the green key to open the door. It stays open."),
+        "puzzle.lesson.doors.2": (
+            "Com a porta aberta, o que está em cima também conta no plano.",
+            "Once the door is open, everything above it is part of the plan."),
+        "puzzle.lesson.warps.1": (
+            "A bola entra num portal roxo e sai no outro, com a mesma velocidade.",
+            "The ball goes in at one purple warp and out at the other, just as fast."),
+        "puzzle.lesson.warps.2": (
+            "As setas deixam a bola descer, nunca subir. Para cima, só pelo portal.",
+            "The arrows let the ball down, never up. The warp is the only way up."),
+        "puzzle.perfect": ("Perfeito", "Perfect"),
+        "puzzle.solved": ("Resolvido", "Solved"),
+        "puzzle.result": ("Toques: %d. Mínimo possível: %d.", "Flips: %d. Fewest possible: %d."),
+        "puzzle.next": ("Próxima mesa", "Next board"),
+        "puzzle.toList": ("Todas as mesas", "All boards"),
+        "puzzle.a11y.board": ("Mesa, %d de %d acesos", "Board, %d of %d lit"),
+        "puzzle.a11y.blade": ("Onde bater na lâmina", "Where to strike on the blade"),
     ]
 
     static let academy: [String: Pair] = [
