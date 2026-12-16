@@ -16,9 +16,10 @@
 
 ## ✨ Features
 
-- ✅ **Stop-Time**: turn-based pinball puzzles. 30 boards in five chapters (targets, drop targets, bumpers, keys and doors, warps), an aiming line that shows the first three bounces, undo and hints
-- ✅ **A board of the day**, generated on the device from the date, the same for everyone, with a streak
+- ✅ **Stop-Time**: turn-based pinball puzzles. 42 boards in seven chapters (targets, drop targets, bumpers, keys and doors, warps, and two of long boards that take four or five flips), an aiming line that shows the first three bounces, undo and hints
+- ✅ **A board of the day**, generated on the device from the date, the same for everyone, harder towards the weekend, with a streak, the last 30 days to catch up on, a spoiler-free result to share and an optional reminder
 - ✅ **A proved minimum for every board**: a deterministic physics engine written for this mode, and a breadth-first solver that tries every flip a player could make
+- ✅ **Pick up where you left off**: a half-played board waits exactly as it was, and a long roll can be sped up
 - ✅ **Playable without reflexes**: nothing is timed, and the aiming line is also described in words for VoiceOver
 - ✅ **Flipper Academy**: six drills for the skills real players learn (cradle, dead-flipper catch, tap pass, ramp, drop-target and jackpot-target shots), judged on the real table, with the reason for every miss, catch timing in milliseconds, a blade guide that charts where along the flipper you flipped, slow motion and bronze/silver/gold mastery
 - ✅ A full 90s playfield — three pop bumpers, two slingshots, a five-target drop bank, four standup targets, two ramps, two orbits, a spinner, two saucers, a magnet and the P-I-N-B rollover lanes

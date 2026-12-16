@@ -159,7 +159,7 @@ struct Flip: Codable, Hashable, Sendable {
 }
 
 /// Everything that can change between two flips.
-struct PuzzleState: Hashable, Sendable {
+struct PuzzleState: Codable, Hashable, Sendable {
     var side: FlipperSide
     /// One bit per piece: goals that are lit.
     var lit: UInt64 = 0

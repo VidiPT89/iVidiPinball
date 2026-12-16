@@ -20,10 +20,12 @@ enum QAFlags {
     static var academy: Bool { value("IVIDIPINBALL_ACADEMY") != nil }
 
     /// `IVIDIPINBALL_PUZZLES=1` opens the Stop-Time list and
-    /// `IVIDIPINBALL_PUZZLE=drops-4` (any board id) opens that board.
+    /// `IVIDIPINBALL_PUZZLE=drops-4` (any board id, or a date as `daily-2026-12-16`) opens that board.
     static var puzzles: Bool { value("IVIDIPINBALL_PUZZLES") != nil }
     static var puzzle: PuzzleBoard? {
-        value("IVIDIPINBALL_PUZZLE").flatMap { id in PuzzleLibrary.boards.first { $0.id == id } }
+        value("IVIDIPINBALL_PUZZLE").flatMap { id in
+            PuzzleLibrary.boards.first { $0.id == id } ?? PuzzleDay(id: id).flatMap(PuzzleLibrary.daily)
+        }
     }
     static var menu: Bool { value("IVIDIPINBALL_MENU") != nil }
 

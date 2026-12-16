@@ -27,9 +27,15 @@ final class PuzzleModel {
     /// The last moments of the ball's path, drawn as a trail.
     private(set) var trail: [Vec] = []
     private(set) var aim: FlipOutcome
+    /// The rest of the roll is being shown faster.
+    private(set) var isHurried = false
     private(set) var raisedFlipper: FlipperSide?
     /// The piece struck most recently, to flash it.
     private(set) var flashing: Int?
+    /// Sparks still in the air.
+    private(set) var bursts: [PuzzleBurst] = []
+    /// How each flip went, in the form `PuzzleProgress.log` keeps it.
+    private(set) var log: [Int] = []
 
     /// Aimed well across the table to begin with, so that no board opens
     /// with its answer already lined up.
@@ -46,11 +52,19 @@ final class PuzzleModel {
     @ObservationIgnored var audio: AudioEngine?
     @ObservationIgnored var haptics: HapticsEngine?
     @ObservationIgnored var onSolved: ((PuzzleRecord) -> Void)?
+    /// Called with what to remember whenever it changes, nil for nothing.
+    @ObservationIgnored var onProgress: ((PuzzleProgress?) -> Void)?
 
-    init(board: PuzzleBoard) {
+    init(board: PuzzleBoard, resuming progress: PuzzleProgress? = nil) {
         self.board = board
         simulator = PuzzleSimulator(board: board)
-        let start = board.initialState
+        let start = progress?.state ?? board.initialState
+        if let progress {
+            history = progress.history
+            flips = progress.flips
+            usedHint = progress.usedHint
+            log = progress.log
+        }
         state = start
         shown = start
         let first = Self.openingFlip
@@ -81,14 +95,33 @@ final class PuzzleModel {
         thinking?.cancel()
         isThinking = false
         let outcome = simulator.play(flip, from: state)
-        history.append(state)
+        let solved = board.isSolved(outcome.state)
+        let lost = outcome.end == .drained && !solved
+        // A lost ball leaves the position as it was: nothing to undo.
+        if !lost { history.append(state) }
         flips += 1
+        log.append(lost ? PuzzleProgress.lost
+                        : (outcome.state.lit & ~state.lit & board.goalMask).nonzeroBitCount)
+        // The result is known already. Kept now rather than when the ball
+        // stops, so leaving while it rolls neither loses it nor dodges it.
+        if solved {
+            onSolved?(PuzzleRecord(bestFlips: flips, stars: stars, perfect: isPerfect))
+        } else {
+            keep(outcome.state)
+        }
         notice = nil
         phase = .rolling
+        isHurried = false
         raisedFlipper = state.side
         audio?.play(.flipper)
         haptics?.tap(.medium)
         rolling = Task { [weak self] in await self?.roll(outcome) }
+    }
+
+    /// Shows the rest of the roll faster. Some shots rattle about for ten
+    /// seconds, and how they end was settled at the flip.
+    func hurry() {
+        if phase == .rolling { isHurried = true }
     }
 
     /// Puts the ball and the lights back as they were before the last flip.
@@ -97,6 +130,7 @@ final class PuzzleModel {
         guard canUndo, let previous = history.popLast() else { return }
         notice = nil
         settle(in: previous)
+        keep(previous)
     }
 
     func restart() {
@@ -104,9 +138,16 @@ final class PuzzleModel {
         history.removeAll()
         flips = 0
         usedHint = false
+        log = []
         notice = nil
         phase = .aiming
         settle(in: board.initialState)
+        onProgress?(nil)
+    }
+
+    private func keep(_ state: PuzzleState) {
+        onProgress?(PuzzleProgress(state: state, history: history, flips: flips,
+                                   usedHint: usedHint, log: log))
     }
 
     /// Sets the aim to the first flip of a shortest solution from here.
@@ -128,6 +169,7 @@ final class PuzzleModel {
             self.isThinking = false
             if let answer {
                 self.usedHint = true
+                self.keep(state)
                 self.flip = answer
                 self.audio?.play(.lane)
             } else {
@@ -143,20 +185,24 @@ final class PuzzleModel {
         raisedFlipper = nil
         flashing = nil
         trail = []
+        bursts = []
     }
 
     // MARK: - Playing a flip out
 
     private func roll(_ outcome: FlipOutcome) async {
         let clock = ContinuousClock()
-        let began = clock.now
+        var last = clock.now
+        var elapsed = 0.0
         var nextHit = 0
         var frame = 0
 
         while frame < outcome.path.count - 1 {
             try? await Task.sleep(for: .milliseconds(8))
             if Task.isCancelled { return }
-            let elapsed = began.duration(to: clock.now) / .seconds(1)
+            let now = clock.now
+            elapsed += last.duration(to: now) / .seconds(1) * (isHurried ? 5 : 1)
+            last = now
             frame = min(outcome.path.count - 1,
                         Int(elapsed * Double(PuzzleSimulator.framesPerSecond)))
             ball = outcome.path[frame]
@@ -178,6 +224,8 @@ final class PuzzleModel {
         guard let index = hit.piece else { return }
         let piece = board.pieces[index]
         flashing = index
+        burst(PuzzleBurst(point: hit.point, kind: piece.kind,
+                          isBig: piece.isGoal && !shown.isLit(index)))
         switch piece.kind {
         case .target, .lane, .drop:
             if !shown.isLit(index) {
@@ -196,6 +244,14 @@ final class PuzzleModel {
         }
     }
 
+    private func burst(_ burst: PuzzleBurst) {
+        bursts.append(burst)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(PuzzleBurst.lifetime))
+            self?.bursts.removeAll { $0.id == burst.id }
+        }
+    }
+
     private func finish(_ outcome: FlipOutcome) {
         flashing = nil
         trail = []
@@ -206,7 +262,6 @@ final class PuzzleModel {
             phase = .solved
             audio?.play(isPerfect ? .superJackpot : .jackpot)
             haptics?.tap(.medium)
-            onSolved?(PuzzleRecord(bestFlips: flips, stars: stars, perfect: isPerfect))
             return
         }
         phase = .aiming
@@ -215,8 +270,6 @@ final class PuzzleModel {
             audio?.play(.lane)
         case .drained:
             notice = .drained
-            // The position has not changed, so there is nothing to undo.
-            history.removeLast()
             audio?.play(.drain)
         case .stalled:
             notice = .stalled

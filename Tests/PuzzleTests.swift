@@ -97,9 +97,9 @@ final class PuzzleTests: XCTestCase {
 
     // MARK: Boards
 
-    func testThereAreFiveChaptersOfSix() {
-        XCTAssertEqual(PuzzleLibrary.boards.count, 30)
-        XCTAssertEqual(Set(PuzzleLibrary.boards.map(\.id)).count, 30)
+    func testThereAreSevenChaptersOfSix() {
+        XCTAssertEqual(PuzzleLibrary.boards.count, 42)
+        XCTAssertEqual(Set(PuzzleLibrary.boards.map(\.id)).count, 42)
         for chapter in PuzzleLibrary.chapters {
             XCTAssertEqual(PuzzleLibrary.boards(in: chapter).map(\.number), Array(1...6))
         }
@@ -135,14 +135,122 @@ final class PuzzleTests: XCTestCase {
         XCTAssertNotEqual(one.pieces, next.pieces)
     }
 
+    func testTheLastTwoChaptersAreTheLongOnes() {
+        for chapter in [PuzzleTheme.full, .vault] {
+            let pars = PuzzleLibrary.boards(in: chapter).map(\.par)
+            XCTAssertTrue(pars.allSatisfy { $0 >= 4 }, "\(chapter) \(pars)")
+            XCTAssertEqual(pars, pars.sorted(), "\(chapter)")
+        }
+    }
+
+    /// The table is only a shortcut: it has to give what the search gives.
+    func testTheDailyTableAgreesWithTheSearch() throws {
+        let table = try XCTUnwrap(DailyTable.shared)
+        for day in [PuzzleDay(year: 2026, month: 12, day: 16), PuzzleDay(year: 2027, month: 1, day: 4),
+                    PuzzleDay(year: 2027, month: 6, day: 1)] {
+            XCTAssertEqual(table.board(for: day), PuzzleGenerator.daily(day), day.id)
+        }
+        for offset in 0..<table.days.count {
+            let day = PuzzleDay(year: 2026, month: 12, day: 1).advanced(by: offset)
+            let board = try XCTUnwrap(table.board(for: day), day.id)
+            let shape = PuzzleGenerator.dailyShape(day)
+            XCTAssertEqual(board.goalIndices.count, shape.goals, day.id)
+            XCTAssertTrue(shape.par.contains(board.par), day.id)
+        }
+        XCTAssertNil(table.board(for: PuzzleDay(year: 2026, month: 11, day: 30)))
+    }
+
+    func testTheWeekGetsHarder() {
+        let monday = PuzzleGenerator.rhythmStart
+        XCTAssertEqual(PuzzleGenerator.dailyShape(monday.advanced(by: -1)).par, 2...4)
+        XCTAssertEqual(PuzzleGenerator.dailyShape(monday).par, 2...3)
+        XCTAssertEqual(PuzzleGenerator.dailyShape(monday.advanced(by: 6)).goals, 6)
+        XCTAssertEqual(PuzzleGenerator.dailyShape(monday.advanced(by: 7)).goals, 4)
+    }
+
+    func testDaysReadBackFromTheirIdAndCrossMonths() {
+        let day = PuzzleDay(year: 2027, month: 3, day: 1)
+        XCTAssertEqual(PuzzleDay(id: day.id), day)
+        XCTAssertEqual(day.advanced(by: -1), PuzzleDay(year: 2027, month: 2, day: 28))
+        XCTAssertNil(PuzzleDay(id: "drops-4"))
+        XCTAssertEqual(day.formatted(Locale(identifier: "pt_PT")), "1 de março de 2027")
+    }
+
+    func testTheArchiveIsTheLastThirtyDaysAndNeverToday() {
+        let today = PuzzleDay(year: 2027, month: 2, day: 1)
+        let days = PuzzleLibrary.archive(before: today)
+        XCTAssertEqual(days.count, 30)
+        XCTAssertEqual(days.first, PuzzleDay(year: 2027, month: 1, day: 31))
+        XCTAssertEqual(PuzzleLibrary.archive(before: PuzzleDay(year: 2026, month: 12, day: 3)).count, 2)
+    }
+
+    func testTheSharedResultShowsEachFlip() {
+        XCTAssertEqual(PuzzleShare.marks([2, 0, PuzzleProgress.lost, 1]), "🟡🟡 · ⚪️ · 🔴 · 🟡")
+        XCTAssertEqual(PuzzleShare.stars(2, usedHint: true), "⭐️⭐️ 💡")
+    }
+
     // MARK: Records
+
+    private func settings() throws -> AppSettings {
+        let name = "PuzzleTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        addTeardownBlock { UserDefaults().removePersistentDomain(forName: name) }
+        return AppSettings(store: GameStore(defaults: defaults))
+    }
+
+    func testADailyBoardSolvedLateDoesNotMendTheStreak() throws {
+        let settings = try settings()
+        let today = PuzzleDay()
+        let record = PuzzleRecord(bestFlips: 2, stars: 3, perfect: true)
+        settings.recordPuzzle(today.id, record)
+        settings.recordPuzzle(today.advanced(by: -1).id, record, late: true)
+        XCTAssertEqual(settings.dailyStreak, 1)
+        XCTAssertEqual(settings.puzzleRecord(today.advanced(by: -1).id), record)
+        // Playing a board again later takes nothing away.
+        settings.recordPuzzle(today.id, record, late: true)
+        XCTAssertEqual(settings.dailyStreak, 1)
+    }
+
+    func testABoardInPlaySurvivesARelaunchUntilItIsSolved() throws {
+        let name = "PuzzleTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { UserDefaults().removePersistentDomain(forName: name) }
+        let board = PuzzleLibrary.boards[5]
+        let progress = PuzzleProgress(state: PuzzleState(side: .right, lit: 2, doorsOpen: true),
+                                      history: [board.initialState], flips: 1, usedHint: true, log: [1])
+        AppSettings(store: GameStore(defaults: defaults)).keepPuzzle(board.id, progress)
+        let relaunched = AppSettings(store: GameStore(defaults: defaults))
+        XCTAssertEqual(relaunched.puzzleInPlay(board.id), progress)
+        relaunched.recordPuzzle(board.id, PuzzleRecord(bestFlips: 3, stars: 2, perfect: false))
+        XCTAssertNil(AppSettings(store: GameStore(defaults: defaults)).puzzleInPlay(board.id))
+    }
+
+    func testTheReminderSkipsADayAlreadySolvedAndAnHourGoneBy() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Lisbon"))
+        let noon = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 12)))
+        var reminder = DailyReminder(isEnabled: true, minutes: 19 * 60 + 30, solvedToday: false,
+                                     title: "", body: "")
+        XCTAssertEqual(reminder.dates(from: noon, calendar: calendar).first,
+                       DateComponents(year: 2026, month: 12, day: 16, hour: 19, minute: 30))
+        XCTAssertEqual(reminder.dates(from: noon, calendar: calendar).count, 14)
+        reminder.solvedToday = true
+        XCTAssertEqual(reminder.dates(from: noon, calendar: calendar).first?.day, 17)
+        reminder.solvedToday = false
+        reminder.minutes = 9 * 60
+        XCTAssertEqual(reminder.dates(from: noon, calendar: calendar).first?.day, 17)
+        reminder.isEnabled = false
+        XCTAssertEqual(reminder.dates(from: noon, calendar: calendar), [])
+    }
 
     func testStars() {
         var board = PuzzleLibrary.boards[0]
         board.par = 3
-        XCTAssertEqual(board.stars(flips: 4, usedHint: false), 3)
-        XCTAssertEqual(board.stars(flips: 4, usedHint: true), 2)
-        XCTAssertEqual(board.stars(flips: 6, usedHint: false), 2)
+        XCTAssertEqual(board.stars(flips: 3, usedHint: false), 3)
+        XCTAssertEqual(board.stars(flips: 3, usedHint: true), 2)
+        XCTAssertEqual(board.stars(flips: 4, usedHint: false), 2)
+        XCTAssertEqual(board.stars(flips: 5, usedHint: false), 2)
+        XCTAssertEqual(board.stars(flips: 6, usedHint: false), 1)
         XCTAssertEqual(board.stars(flips: 12, usedHint: false), 1)
     }
 
@@ -227,5 +335,60 @@ final class PuzzleModelTests: XCTestCase {
         XCTAssertEqual(model.state, board.initialState)
         XCTAssertEqual(model.flips, 1)
         XCTAssertFalse(model.canUndo)
+    }
+
+    /// Leaving while the ball rolls keeps the flip, and coming back starts
+    /// from where the ball was going to stop.
+    func testLeavingMidFlipKeepsTheFlip() throws {
+        let board = PuzzleLibrary.boards[5]
+        let simulator = PuzzleSimulator(board: board)
+        let model = PuzzleModel(board: board)
+        var kept: PuzzleProgress?
+        model.onProgress = { kept = $0 }
+        model.flip = try XCTUnwrap(Flip.all.first {
+            let result = simulator.play($0, from: board.initialState)
+            return result.end != .drained && result.state.lit != 0 && !board.isSolved(result.state)
+        })
+        let expected = simulator.play(model.flip, from: board.initialState).state
+        model.play()
+        model.stop()
+        let back = PuzzleModel(board: board, resuming: try XCTUnwrap(kept))
+        XCTAssertEqual(back.state, expected)
+        XCTAssertEqual(back.flips, 1)
+        XCTAssertTrue(back.canUndo)
+        back.onProgress = { kept = $0 }
+        back.restart()
+        XCTAssertNil(kept)
+    }
+
+    func testHurryingShowsTheSameEndSooner() async throws {
+        let board = PuzzleLibrary.boards[5]
+        let simulator = PuzzleSimulator(board: board)
+        let model = PuzzleModel(board: board)
+        model.hurry()
+        XCTAssertFalse(model.isHurried, "nothing is rolling yet")
+        model.flip = try XCTUnwrap(Flip.all.first {
+            let result = simulator.play($0, from: board.initialState)
+            return result.path.count > 180 && !board.isSolved(result.state)
+        })
+        let expected = simulator.play(model.flip, from: board.initialState)
+        let began = Date()
+        model.play()
+        model.hurry()
+        try await waitForTheBall(model)
+        XCTAssertEqual(model.state, expected.state)
+        XCTAssertLessThan(Date().timeIntervalSince(began), Double(expected.path.count) / 60 * 0.6)
+    }
+
+    func testALostBallCountsButLeavesNothingToUndo() throws {
+        let board = PuzzleLibrary.boards[5]
+        let simulator = PuzzleSimulator(board: board)
+        let model = PuzzleModel(board: board)
+        var kept: PuzzleProgress?
+        model.onProgress = { kept = $0 }
+        model.flip = try XCTUnwrap(Flip.all.first { simulator.play($0, from: board.initialState).end == .drained })
+        model.play()
+        model.stop()
+        XCTAssertEqual(kept, PuzzleProgress(state: board.initialState, flips: 1, log: [PuzzleProgress.lost]))
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The board of the day and the five chapters, each board shown as a small
+/// The board of the day, the days before it and the chapters, each board shown as a small
 /// drawing of itself. Nothing is locked.
 struct PuzzleListView: View {
 
@@ -10,6 +10,7 @@ struct PuzzleListView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.palette) private var palette
     @State private var daily: PuzzleBoard?
+    @State private var archive: [PuzzleBoard] = []
     @State private var day = PuzzleDay()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -47,6 +48,7 @@ struct PuzzleListView: View {
                         .foregroundStyle(palette.dimColor)
                         .fixedSize(horizontal: false, vertical: true)
                     dailyCard
+                    if !archive.isEmpty { archiveStrip }
                     ForEach(PuzzleLibrary.chapters, id: \.self) { chapter($0) }
                 }
                 .frame(maxWidth: 620)
@@ -57,12 +59,16 @@ struct PuzzleListView: View {
             }
         }
         .task(id: day) {
-            // Drawn from the date, on the device, so it takes a moment.
             let day = day
             let made = await Task.detached(priority: .userInitiated) {
-                PuzzleGenerator.daily(day)
+                PuzzleLibrary.daily(day)
             }.value
-            if !Task.isCancelled { daily = made }
+            if Task.isCancelled { return }
+            daily = made
+            let earlier = await Task.detached(priority: .userInitiated) {
+                PuzzleLibrary.archive(before: day).compactMap { PuzzleLibrary.daily($0) }
+            }.value
+            if !Task.isCancelled { archive = earlier }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, PuzzleDay() != day {
@@ -97,6 +103,10 @@ struct PuzzleListView: View {
                             .foregroundStyle(palette.accentColor)
                         if let record = settings.puzzleRecord(day.id) {
                             StarRow(stars: record.stars, size: 13)
+                        } else if settings.puzzleInPlay(day.id) != nil {
+                            Text(settings.t("puzzle.inPlay"))
+                                .font(Typography.label(13))
+                                .foregroundStyle(palette.dimColor)
                         }
                     }
                 }
@@ -104,6 +114,59 @@ struct PuzzleListView: View {
         }
         .buttonStyle(.plain)
         .disabled(daily == nil)
+    }
+
+    private var archiveStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(settings.t("puzzle.archive"))
+                .font(Typography.title(16))
+                .foregroundStyle(palette.textColor)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 10) {
+                    ForEach(archive, id: \.id) { board in
+                        if let day = PuzzleDay(id: board.id) { archiveCell(board, day) }
+                    }
+                }
+            }
+            .frame(height: 148)
+        }
+    }
+
+    private func archiveCell(_ board: PuzzleBoard, _ day: PuzzleDay) -> some View {
+        let stars = settings.puzzleRecord(board.id)?.stars ?? 0
+        return Button { onBoard(board) } label: {
+            VStack(spacing: 5) {
+                thumbnail(board)
+                    .overlay(alignment: .topTrailing) { inPlayBadge(board) }
+                    .frame(width: 66, height: 106)
+                Text(verbatim: String(format: "%02d/%02d", day.day, day.month))
+                    .font(Typography.mono(11))
+                    .foregroundStyle(palette.dimColor)
+                StarRow(stars: stars, size: 9)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(day.formatted(settings.locale)))
+        .accessibilityValue(Text(status(board)))
+    }
+
+    @ViewBuilder
+    private func inPlayBadge(_ board: PuzzleBoard) -> some View {
+        if settings.puzzleInPlay(board.id) != nil {
+            Image(systemName: "pause.circle.fill")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Blueprint.goal, Blueprint.paperDeep)
+                .padding(5)
+        }
+    }
+
+    /// What VoiceOver says about a board: its stars, and if it is half played.
+    private func status(_ board: PuzzleBoard) -> String {
+        let stars = settings.t("academy.stars", settings.puzzleRecord(board.id)?.stars ?? 0, 3)
+        return settings.puzzleInPlay(board.id) == nil ? stars : "\(stars), \(settings.t("puzzle.inPlay"))"
     }
 
     private func chapter(_ theme: PuzzleTheme) -> some View {
@@ -136,6 +199,7 @@ struct PuzzleListView: View {
                                                                              : Blueprint.chalk))
                             .padding(6)
                     }
+                    .overlay(alignment: .topTrailing) { inPlayBadge(board) }
                 StarRow(stars: record?.stars ?? 0, size: 12)
             }
         }
@@ -143,7 +207,7 @@ struct PuzzleListView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text("\(settings.t("puzzle.chapter.\(theme.rawValue)")) \(board.number)"))
-        .accessibilityValue(Text(settings.t("academy.stars", record?.stars ?? 0, 3)))
+        .accessibilityValue(Text(status(board)))
     }
 
     private func thumbnail(_ board: PuzzleBoard) -> some View {

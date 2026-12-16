@@ -1,6 +1,6 @@
 # iVidiPinball Privacy Policy
 
-*Last updated: 18 October 2026*
+*Last updated: 16 December 2026*
 
 **English** · [Português](#política-de-privacidade-do-ividipinball)
 
@@ -16,7 +16,9 @@ Nothing. iVidiPinball does not collect, store on a server, share or sell any per
 
 ## What stays on your device
 
-Your settings (language, theme, sound, music, haptics, auto-plunge, balls per game), your high-score table with the initials you type, and your lifetime statistics are saved on your own device only. They never leave it. Deleting the app deletes them, and **Settings → Clear high scores** erases the scores and statistics at any time.
+Your settings (language, theme, sound, music, haptics, auto-plunge, balls per game, daily reminder), your high-score table with the initials you type, your lifetime statistics, and your Academy and Stop-Time progress are saved on your own device only. They never leave it. Deleting the app deletes them, and **Settings → Clear high scores** erases the scores, statistics and progress at any time.
+
+The optional daily reminder is off until you turn it on. It is a notification scheduled by your own device; no server is involved.
 
 ## Links
 
@@ -38,7 +40,7 @@ Questions about this policy: open an issue at [github.com/VidiPT89/iVidiPinball/
 
 # Política de Privacidade do iVidiPinball
 
-*Última atualização: 18 de outubro de 2026*
+*Última atualização: 16 de dezembro de 2026*
 
 [English](#ividipinball-privacy-policy) · **Português**
 
@@ -54,7 +56,9 @@ Nada. O iVidiPinball não recolhe, não guarda em servidores, não partilha e n�
 
 ## O que fica no teu dispositivo
 
-As tuas definições (idioma, tema, som, música, vibração, lançamento automático, bolas por partida), a tabela de recordes com as iniciais que escreves e as tuas estatísticas ficam guardadas apenas no teu dispositivo e nunca saem dele. Apagar a app apaga-as, e **Definições → Apagar recordes** limpa os recordes e as estatísticas quando quiseres.
+As tuas definições (idioma, tema, som, música, vibração, lançamento automático, bolas por partida, lembrete diário), a tabela de recordes com as iniciais que escreves, as tuas estatísticas e o teu progresso na Academia e no Tempo Parado ficam guardadas apenas no teu dispositivo e nunca saem dele. Apagar a app apaga-as, e **Definições → Apagar recordes** limpa os recordes, as estatísticas e o progresso quando quiseres.
+
+O lembrete diário é opcional e está desligado até o ligares. É uma notificação marcada pelo teu próprio dispositivo, sem qualquer servidor.
 
 ## Ligações
 

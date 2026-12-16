@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "4"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   configs:
@@ -30,6 +30,9 @@ targets:
       properties:
         UILaunchScreen: {}
         CFBundleDisplayName: iVidiPinball
+        # The texts are in Strings.swift; this tells the App Store and the
+        # system about the languages.
+        CFBundleLocalizations: [en, pt-PT]
         # Portrait only: the table is a tall cabinet and a landscape layout
         # would mean a different, worse playfield.
         UISupportedInterfaceOrientations:
@@ -63,6 +66,9 @@ targets:
       path: Config/Info-macOS.plist
       properties:
         CFBundleDisplayName: iVidiPinball
+        # The texts are in Strings.swift; this tells the App Store and the
+        # system about the languages.
+        CFBundleLocalizations: [en, pt-PT]
         LSApplicationCategoryType: public.app-category.arcade-games
         NSHumanReadableCopyright: Copyright © David Arsénio Martins
         NSHighResolutionCapable: true

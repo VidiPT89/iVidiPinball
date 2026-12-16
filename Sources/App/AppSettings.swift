@@ -51,6 +51,18 @@ final class AppSettings {
         set { saved.settings.ballCount = max(1, newValue); persist() }
     }
 
+    var reminderEnabled: Bool {
+        get { saved.settings.reminderEnabled }
+        set { saved.settings.reminderEnabled = newValue; persist() }
+    }
+
+    var reminderMinutes: Int {
+        get { saved.settings.reminderMinutes }
+        set { saved.settings.reminderMinutes = newValue; persist() }
+    }
+
+    var locale: Locale { Locale(identifier: language == .pt ? "pt_PT" : "en_GB") }
+
     var colorScheme: ColorScheme? {
         switch theme {
         case .system: return nil
@@ -125,12 +137,24 @@ final class AppSettings {
 
     func puzzleRecord(_ id: String) -> PuzzleRecord? { saved.puzzles[id] }
 
-    func recordPuzzle(_ id: String, _ record: PuzzleRecord) {
+    /// - Parameter late: a daily board opened after its day was over.
+    func recordPuzzle(_ id: String, _ record: PuzzleRecord, late: Bool = false) {
+        saved.puzzlesInPlay[id] = nil
         if saved.puzzles[id] == nil {
             saved.puzzles[id] = record
+            if late { saved.lateDailies.insert(id) }
         } else {
             saved.puzzles[id]?.improve(with: record)
         }
+        persist()
+    }
+
+    func puzzleInPlay(_ id: String) -> PuzzleProgress? { saved.puzzlesInPlay[id] }
+
+    /// Remembers a board left half played, or forgets it when nil.
+    func keepPuzzle(_ id: String, _ progress: PuzzleProgress?) {
+        guard saved.puzzlesInPlay[id] != progress else { return }
+        saved.puzzlesInPlay[id] = progress
         persist()
     }
 
@@ -140,7 +164,7 @@ final class AppSettings {
     }
 
     var dailyStreak: Int {
-        DailyStreak.length(solved: Set(saved.puzzles.keys), today: Date())
+        DailyStreak.length(solved: Set(saved.puzzles.keys).subtracting(saved.lateDailies), today: Date())
     }
 
     func clearRecords() {
@@ -148,6 +172,8 @@ final class AppSettings {
         saved.lifetime = LifetimeStats()
         saved.academy.removeAll()
         saved.puzzles.removeAll()
+        saved.puzzlesInPlay.removeAll()
+        saved.lateDailies.removeAll()
         persist()
     }
 

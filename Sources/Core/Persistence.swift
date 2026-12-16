@@ -31,6 +31,10 @@ struct GameSettings: Codable, Equatable {
     var hapticsEnabled = true
     var autoPlunge = false
     var ballCount = 3
+    /// A daily notification about the board of the day, off until asked for.
+    var reminderEnabled = false
+    /// Minutes after midnight.
+    var reminderMinutes = 19 * 60
 }
 
 struct HighScore: Codable, Equatable, Identifiable {
@@ -72,6 +76,11 @@ struct SavedData: Codable, Equatable {
     var academy: [String: DrillRecord] = [:]
     /// Solved Stop-Time boards, keyed by `PuzzleBoard.id`.
     var puzzles: [String: PuzzleRecord] = [:]
+    /// Boards left half played, with the same keys.
+    var puzzlesInPlay: [String: PuzzleProgress] = [:]
+    /// Daily boards first solved after their day was over. They keep their
+    /// stars but do not count towards the streak.
+    var lateDailies: Set<String> = []
 
     static let highScoreCount = 10
 
@@ -109,6 +118,8 @@ extension GameSettings {
         hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? d.hapticsEnabled
         autoPlunge = try c.decodeIfPresent(Bool.self, forKey: .autoPlunge) ?? d.autoPlunge
         ballCount = try c.decodeIfPresent(Int.self, forKey: .ballCount) ?? d.ballCount
+        reminderEnabled = try c.decodeIfPresent(Bool.self, forKey: .reminderEnabled) ?? d.reminderEnabled
+        reminderMinutes = try c.decodeIfPresent(Int.self, forKey: .reminderMinutes) ?? d.reminderMinutes
     }
 }
 
@@ -133,6 +144,8 @@ extension SavedData {
         lifetime = try c.decodeIfPresent(LifetimeStats.self, forKey: .lifetime) ?? LifetimeStats()
         academy = (try? c.decodeIfPresent([String: DrillRecord].self, forKey: .academy)) ?? [:]
         puzzles = (try? c.decodeIfPresent([String: PuzzleRecord].self, forKey: .puzzles)) ?? [:]
+        puzzlesInPlay = (try? c.decodeIfPresent([String: PuzzleProgress].self, forKey: .puzzlesInPlay)) ?? [:]
+        lateDailies = (try? c.decodeIfPresent(Set<String>.self, forKey: .lateDailies)) ?? []
     }
 }
 

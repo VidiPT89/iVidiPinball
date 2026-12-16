@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(\.palette) private var palette
 
     @State private var showResetConfirmation = false
+    @State private var reminderRefused = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -65,6 +66,26 @@ struct SettingsView: View {
                 }
             }
 
+            SectionLabel(text: settings.t("puzzle.daily"))
+            GlowCard {
+                VStack(spacing: 14) {
+                    SettingRow(title: settings.t("settings.reminder"),
+                               subtitle: settings.t(reminderRefused ? "settings.reminder.refused"
+                                                                    : "settings.reminder.hint")) {
+                        Toggle("", isOn: reminder).labelsHidden()
+                            .accessibilityLabel(Text(settings.t("settings.reminder")))
+                    }
+                    if settings.reminderEnabled {
+                        SettingRow(title: settings.t("settings.reminder.time")) {
+                            DatePicker("", selection: reminderTime, displayedComponents: .hourAndMinute)
+                                .labelsHidden()
+                                .environment(\.locale, settings.locale)
+                                .accessibilityLabel(Text(settings.t("settings.reminder.time")))
+                        }
+                    }
+                }
+            }
+
             SectionLabel(text: settings.t("settings.data"))
             GlowCard {
                 Button {
@@ -91,6 +112,30 @@ struct SettingsView: View {
             }
             Button(settings.t("common.cancel"), role: .cancel) {}
         }
+    }
+
+    /// Only stays on if the system lets the app send notifications.
+    private var reminder: Binding<Bool> {
+        Binding(get: { settings.reminderEnabled }, set: { wanted in
+            reminderRefused = false
+            guard wanted else { settings.reminderEnabled = false; return }
+            Task {
+                let allowed = await DailyReminder.askPermission()
+                settings.reminderEnabled = allowed
+                reminderRefused = !allowed
+            }
+        })
+    }
+
+    private var reminderTime: Binding<Date> {
+        let calendar = Calendar.current
+        return Binding(get: {
+            calendar.date(bySettingHour: settings.reminderMinutes / 60,
+                          minute: settings.reminderMinutes % 60, second: 0, of: Date()) ?? Date()
+        }, set: { date in
+            let parts = calendar.dateComponents([.hour, .minute], from: date)
+            settings.reminderMinutes = (parts.hour ?? 19) * 60 + (parts.minute ?? 0)
+        })
     }
 
     private var footer: some View {

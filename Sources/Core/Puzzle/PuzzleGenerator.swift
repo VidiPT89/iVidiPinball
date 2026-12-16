@@ -23,6 +23,14 @@ struct PuzzleRandom: RandomNumberGenerator, Sendable {
 /// What a family of boards is about.
 enum PuzzleTheme: String, CaseIterable, Codable, Sendable {
     case targets, bumpers, drops, doors, warps
+    /// The long boards: `full` fills an open table with goals, and `vault`
+    /// puts the key to a door where only a warp can reach it.
+    case full, vault
+
+    /// The themes the board of the day goes through. A list of its own, in
+    /// this order for good: a theme added above must not change the board
+    /// that belongs to a date.
+    static let daily: [PuzzleTheme] = [.targets, .bumpers, .drops, .doors, .warps]
 }
 
 /// Lays out boards and keeps only the ones the solver can finish in the
@@ -30,31 +38,79 @@ enum PuzzleTheme: String, CaseIterable, Codable, Sendable {
 enum PuzzleGenerator {
 
     static func board(id: String, theme: PuzzleTheme, goals: Int,
-                      par: ClosedRange<Int>, seed: UInt64, maxTries: Int = 400) -> PuzzleBoard? {
+                      par: ClosedRange<Int>, seed: UInt64, maxTries: Int = 400,
+                      maxStates: Int = 400) -> PuzzleBoard? {
+        search(id: id, theme: theme, goals: goals, par: par, seed: seed,
+               maxTries: maxTries, maxStates: maxStates)?.board
+    }
+
+    /// `board`, and how many layouts were thrown away before it.
+    static func search(id: String, theme: PuzzleTheme, goals: Int, par: ClosedRange<Int>,
+                       seed: UInt64, maxTries: Int = 400,
+                       maxStates: Int = 400) -> (board: PuzzleBoard, rejected: Int)? {
         var random = PuzzleRandom(seed: seed)
-        for _ in 0..<maxTries {
+        for attempt in 0..<maxTries {
             if Task.isCancelled { return nil }
             var board = layout(id: id, theme: theme, goals: goals, random: &random)
             guard board.goalIndices.count == goals else { continue }
             let solver = PuzzleSolver(board: board)
             guard let solution = solver
-                .solve(from: board.initialState, maxFlips: par.upperBound, maxStates: 400),
+                .solve(from: board.initialState, maxFlips: par.upperBound, maxStates: maxStates),
                   par.contains(solution.flips.count), solution.finishers >= 3,
                   solver.flipsByAimingLine(limit: solution.flips.count + 4) != nil
             else { continue }
             board.par = solution.flips.count
-            return board
+            return (board, attempt)
         }
         return nil
     }
 
     /// The board of the day: the same for everyone on that date, with no
-    /// server involved.
+    /// server involved. Finding it takes seconds on a phone, so the app asks
+    /// `DailyTable` first, which remembers where the search ended.
     static func daily(_ day: PuzzleDay) -> PuzzleBoard? {
-        let seed = UInt64(day.number)
-        let theme = PuzzleTheme.allCases[day.number % PuzzleTheme.allCases.count]
-        return board(id: day.id, theme: theme, goals: 4, par: 2...4,
-                     seed: seed &* 0x2545F4914F6CDD1D)
+        dailySearch(day)?.board
+            // Should a date ever run out of tries, it still gets a board.
+            ?? board(id: day.id, theme: .targets, goals: 4, par: 1...4, seed: UInt64(day.number))
+    }
+
+    static func dailySearch(_ day: PuzzleDay) -> (board: PuzzleBoard, rejected: Int)? {
+        let shape = dailyShape(day)
+        return search(id: day.id, theme: dailyTheme(day), goals: shape.goals, par: shape.par,
+                      seed: dailySeed(day))
+    }
+
+    /// The same board without the search, given where the search ended.
+    static func daily(_ day: PuzzleDay, rejected: Int, par: Int) -> PuzzleBoard {
+        var random = PuzzleRandom(seed: dailySeed(day))
+        let theme = dailyTheme(day), goals = dailyShape(day).goals
+        for _ in 0..<rejected { _ = layout(id: day.id, theme: theme, goals: goals, random: &random) }
+        var board = layout(id: day.id, theme: theme, goals: goals, random: &random)
+        board.par = par
+        return board
+    }
+
+    private static func dailySeed(_ day: PuzzleDay) -> UInt64 {
+        UInt64(day.number) &* 0x2545F4914F6CDD1D
+    }
+
+    private static func dailyTheme(_ day: PuzzleDay) -> PuzzleTheme {
+        PuzzleTheme.daily[day.number % PuzzleTheme.daily.count]
+    }
+
+    /// The first day of the weekly rhythm, a Monday. Boards before it stay as
+    /// version 1.0 drew them.
+    static let rhythmStart = PuzzleDay(year: 2027, month: 1, day: 4)
+
+    /// The week starts gently and ends with a board worth a Sunday.
+    static func dailyShape(_ day: PuzzleDay) -> (goals: Int, par: ClosedRange<Int>) {
+        let since = day.number - rhythmStart.number
+        guard since >= 0 else { return (4, 2...4) }
+        switch since % 7 {
+        case 0, 1: return (4, 2...3)
+        case 2, 3, 4: return (5, 3...4)
+        default: return (6, 3...5)
+        }
     }
 
     // MARK: - Layout
@@ -68,7 +124,7 @@ enum PuzzleGenerator {
                                random: inout PuzzleRandom) -> PuzzleBoard {
         var pieces: [PuzzlePiece] = []
         var free = Set<Int>(0..<(columns.count * rows.count))
-        let split = theme == .doors || theme == .warps
+        let split = theme == .doors || theme == .warps || theme == .vault
         var splitRow = 0
 
         func occupy(_ cell: Int) {
@@ -112,6 +168,27 @@ enum PuzzleGenerator {
         if split {
             splitRow = 2
             for column in columns.indices { free.remove(splitRow * columns.count + column) }
+        }
+        if theme == .vault {
+            // One long slope: a ball above it rolls over the shut door and
+            // down to the gate instead of coming to rest on top.
+            let flipped = random.chance(50)
+            let slope = { (x: Double) in 8.5 + 0.2 * abs(7.4 - x) }
+            let deck: [(PuzzlePiece.Kind, Double, Double)] = [
+                (.wall, 0, 1.5), (.door, 1.5, 3.7), (.wall, 3.7, 6.3), (.oneWay, 6.3, 8.5), (.wall, 8.5, 10),
+            ]
+            for (kind, from, to) in deck {
+                let a = Vec(from, kind == .oneWay ? 8.5 : slope(from))
+                let b = Vec(to, kind == .oneWay ? 8.5 : slope(to))
+                pieces.append(flipped ? PuzzlePiece(kind: kind, a: mirror(b), b: mirror(a))
+                                      : PuzzlePiece(kind: kind, a: a, b: b))
+            }
+            for (kind, above) in [(PuzzlePiece.Kind.warp, false), (.warp, true), (.key, true)] {
+                if let (c, centre) = take(where: { _, row in above ? row > splitRow : row < splitRow }) {
+                    pieces.append(PuzzlePiece(kind: kind, a: !centre && random.chance(50) ? mirror(c) : c))
+                }
+            }
+        } else if split {
             let gap = random.pick([3.0, 5.0, 7.0])
             let y = 8.9
             let slope = 0.22
@@ -142,6 +219,8 @@ enum PuzzleGenerator {
         case .drops:   scenery = [random.pick([.bumper, .rubber])]
         case .doors:   scenery = [random.pick([.bumper, .post])]
         case .warps:   scenery = [random.pick([.bumper, .rubber])]
+        case .full:    scenery = [.bumper, random.pick([.rubber, .post])]
+        case .vault:   scenery = [random.pick([.bumper, .rubber, .post])]
         }
         for kind in scenery {
             guard let (c, centre) = take() else { break }
@@ -201,11 +280,33 @@ struct PuzzleDay: Hashable, Sendable {
         self.day = day
     }
 
+    /// From a board's id, "daily-2026-12-16".
+    init?(id: String) {
+        let parts = id.split(separator: "-")
+        guard parts.count == 4, parts[0] == "daily",
+              let year = Int(parts[1]), let month = Int(parts[2]), let day = Int(parts[3])
+        else { return nil }
+        self.init(year: year, month: month, day: day)
+    }
+
     init(date: Date = Date(), timeZone: TimeZone = .current) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         self.init(year: parts.year ?? 2026, month: parts.month ?? 1, day: parts.day ?? 1)
+    }
+
+    /// The day `offset` days later, or earlier when it is negative.
+    func advanced(by offset: Int) -> PuzzleDay {
+        PuzzleDay(date: Date(timeIntervalSince1970: Double(number + offset) * 86_400),
+                  timeZone: TimeZone(identifier: "GMT") ?? .current)
+    }
+
+    func formatted(_ locale: Locale, withYear: Bool = true) -> String {
+        var style = Date.FormatStyle(locale: locale).day().month(.wide)
+        if withYear { style = style.year() }
+        style.timeZone = TimeZone(identifier: "GMT") ?? .current
+        return Date(timeIntervalSince1970: Double(number) * 86_400).formatted(style)
     }
 
     var id: String { String(format: "daily-%04d-%02d-%02d", year, month, day) }

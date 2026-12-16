@@ -80,7 +80,7 @@ struct RootView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
 
             case .puzzle(let board):
-                PuzzleView(board: board, audio: audio, haptics: haptics,
+                PuzzleView(board: board, resuming: settings.puzzleInPlay(board.id), audio: audio, haptics: haptics,
                            onNext: { advance(to: .puzzle($0)) },
                            onBack: { advance(to: .puzzles) })
                     .id(board.id)
@@ -123,9 +123,11 @@ struct RootView: View {
         .onChange(of: settings.soundEnabled) { _, new in audio.isSoundEnabled = new }
         .onChange(of: settings.musicEnabled) { _, new in audio.setMusic(enabled: new) }
         .onChange(of: settings.hapticsEnabled) { _, new in haptics.isEnabled = new }
+        .onChange(of: settings.dailyReminder) { _, reminder in reminder.schedule() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
+                if settings.reminderEnabled { settings.dailyReminder.schedule() }
                 audio.start()
                 haptics.start()
             default:

@@ -14,14 +14,17 @@ struct PuzzleView: View {
     @State private var model: PuzzleModel
     @State private var dragStart: Int?
     @FocusState private var hasKeyboard: Bool
+    /// The day the board was opened, which is the day it counts for even if
+    /// midnight passes before it is solved.
+    @State private var openedOn = PuzzleDay()
 
-    init(board: PuzzleBoard, audio: AudioEngine, haptics: HapticsEngine,
+    init(board: PuzzleBoard, resuming progress: PuzzleProgress?, audio: AudioEngine, haptics: HapticsEngine,
          onNext: @escaping (PuzzleBoard) -> Void, onBack: @escaping () -> Void) {
         self.audio = audio
         self.haptics = haptics
         self.onNext = onNext
         self.onBack = onBack
-        _model = State(initialValue: PuzzleModel(board: board))
+        _model = State(initialValue: PuzzleModel(board: board, resuming: progress))
     }
 
     var body: some View {
@@ -47,7 +50,9 @@ struct PuzzleView: View {
             model.audio = audio
             model.haptics = haptics
             let settings = settings, id = model.board.id
-            model.onSolved = { settings.recordPuzzle(id, $0) }
+            let late = model.board.isDaily && id != openedOn.id
+            model.onSolved = { settings.recordPuzzle(id, $0, late: late) }
+            model.onProgress = { settings.keepPuzzle(id, $0) }
             hasKeyboard = true
             #if DEBUG
             runForQA()
@@ -59,7 +64,12 @@ struct PuzzleView: View {
     // MARK: - Top
 
     private var title: String {
-        if model.board.isDaily { return settings.t("puzzle.daily") }
+        if model.board.isDaily {
+            guard let day = PuzzleDay(id: model.board.id), day != openedOn else {
+                return settings.t("puzzle.daily")
+            }
+            return day.formatted(settings.locale, withYear: false)
+        }
         guard let chapter = model.board.chapter else { return "" }
         return "\(settings.t("puzzle.chapter.\(chapter.rawValue)")) \(model.board.number)"
     }
@@ -138,11 +148,13 @@ struct PuzzleView: View {
                           ball: model.ball, trail: reduceMotion ? [] : model.trail,
                           aim: model.phase == .aiming ? model.aim : nil,
                           raised: model.raisedFlipper, flashing: model.flashing)
+            .overlay { if !reduceMotion { PuzzleSparks(bursts: model.bursts) } }
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Blueprint.chalk.opacity(0.35), lineWidth: 1))
             .contentShape(Rectangle())
             .gesture(aimDrag)
+            .simultaneousGesture(TapGesture().onEnded { model.hurry() })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityElement()
             .accessibilityLabel(Text(settings.t("puzzle.a11y.board", model.litCount, model.goalCount)))
@@ -182,10 +194,7 @@ struct PuzzleView: View {
                 roundButton("arrow.uturn.backward", label: "puzzle.undo", size: 50, action: model.undo)
                     .disabled(!model.canUndo)
                     .opacity(model.canUndo ? 1 : 0.4)
-                NeonButton(title: settings.t("puzzle.flip"), systemImage: "bolt.fill",
-                           kind: .primary, action: model.play)
-                    .disabled(model.phase != .aiming)
-                    .opacity(model.phase == .aiming ? 1 : 0.5)
+                flipButton
                 roundButton(model.isThinking ? "hourglass" : "lightbulb.fill",
                             label: "puzzle.hint", size: 50, action: model.hint)
                 roundButton("arrow.counterclockwise", label: "puzzle.restart", size: 50,
@@ -193,6 +202,18 @@ struct PuzzleView: View {
             }
         }
         .frame(maxWidth: 520)
+    }
+
+    /// While the ball rolls the same button hurries it along.
+    private var flipButton: some View {
+        let rolling = model.phase == .rolling
+        let enabled = model.phase == .aiming || (rolling && !model.isHurried)
+        return NeonButton(title: settings.t(rolling ? "puzzle.hurry" : "puzzle.flip"),
+                          systemImage: rolling ? "forward.fill" : "bolt.fill",
+                          kind: rolling ? .secondary : .primary,
+                          action: rolling ? model.hurry : model.play)
+            .disabled(!enabled)
+            .opacity(enabled ? 1 : 0.5)
     }
 
     /// Laid out like the blade it stands for: the pivot is on the outside.
@@ -257,11 +278,19 @@ struct PuzzleView: View {
         case .downArrow:  model.step(power: -1)
         case .space, .return:
             guard press.phase == .down else { return .handled }
-            if model.phase == .solved { advance() } else { model.play() }
+            switch model.phase {
+            case .solved:  advance()
+            case .aiming:  model.play()
+            case .rolling: model.hurry()
+            }
         case .escape:     onBack()
         default:
-            if press.characters.lowercased() == "z" { model.undo(); return .handled }
-            return .ignored
+            switch press.characters.lowercased() {
+            case "z": model.undo()
+            case "h": model.hint()
+            case "r": model.restart()
+            default: return .ignored
+            }
         }
         return .handled
     }
@@ -276,6 +305,13 @@ struct PuzzleView: View {
         if let nextBoard { onNext(nextBoard) } else { onBack() }
     }
 
+    private var shareText: String {
+        let day = PuzzleDay(id: model.board.id) ?? openedOn
+        return settings.t("puzzle.shareText", day.formatted(settings.locale),
+                          PuzzleShare.stars(model.stars, usedHint: model.usedHint),
+                          model.flips, model.board.par, PuzzleShare.marks(model.log))
+    }
+
     private var solvedCard: some View {
         ZStack {
             Color.black.opacity(0.5).ignoresSafeArea()
@@ -288,10 +324,19 @@ struct PuzzleView: View {
                     .font(Typography.body(15))
                     .foregroundStyle(palette.dimColor)
                     .multilineTextAlignment(.center)
-                if model.board.isDaily {
+                if model.board.id == openedOn.id {
                     Text(settings.t("puzzle.streak", settings.dailyStreak))
                         .font(Typography.title(17))
                         .foregroundStyle(palette.accentColor)
+                }
+                if model.board.isDaily {
+                    ShareLink(item: shareText) {
+                        Label(settings.t("gameover.share"), systemImage: "square.and.arrow.up")
+                            .font(Typography.title(17))
+                            .foregroundStyle(palette.accentColor)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
                 }
                 if nextBoard != nil {
                     NeonButton(title: settings.t("puzzle.next"), systemImage: "arrow.right",
@@ -306,6 +351,7 @@ struct PuzzleView: View {
             .frame(maxWidth: 380)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(palette.surfaceColor))
             .padding(20)
+            if model.isPerfect, !reduceMotion { PuzzleConfetti().ignoresSafeArea() }
         }
         .accessibilityAddTraits(.isModal)
         .transition(.opacity)
@@ -313,11 +359,22 @@ struct PuzzleView: View {
 
     #if DEBUG
     /// `IVIDIPINBALL_PUZZLE_STEP` sets the board up for a screenshot:
-    /// `aim` takes a hint, `roll` plays it, `solve` plays to the end.
+    /// `aim` takes a hint, `roll` plays it, `solve` plays to the end,
+    /// `perfect` does the same without the hints.
     private func runForQA() {
         guard let step = ProcessInfo.processInfo.environment["IVIDIPINBALL_PUZZLE_STEP"] else { return }
         Task {
             try? await Task.sleep(for: .seconds(1))
+            if step == "perfect" {
+                let board = model.board
+                let best = await Task.detached { PuzzleSolver(board: board).solve(from: board.initialState) }.value
+                for flip in best?.flips ?? [] {
+                    model.flip = flip
+                    model.play()
+                    while model.phase == .rolling { try? await Task.sleep(for: .milliseconds(50)) }
+                }
+                return
+            }
             repeat {
                 model.hint()
                 while model.isThinking { try? await Task.sleep(for: .milliseconds(50)) }

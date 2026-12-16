@@ -29,6 +29,7 @@
 		27E9AD8F621BEF31B7EEB8AF /* MissionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C4816E9B83A89C91D59C0D /* MissionEngine.swift */; };
 		2927B6D298B8AF95FFC1E768 /* HowToPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8779D44BD8FF85B09EB4995A /* HowToPlayView.swift */; };
 		2BAF289F3546D41BD789D539 /* iVidiPinballApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC6C8897C2D2936DCC1F65AF /* iVidiPinballApp.swift */; };
+		2DBB3CD02937B23D687EED65 /* DailyReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F447D9BFB3E5B2479FFE0A13 /* DailyReminder.swift */; };
 		2F57CF11B6361A0B501C9130 /* PlungerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2D96D17CEA6427CC4FDBF4 /* PlungerTests.swift */; };
 		2FE5F7C172F5CB44D3FCF915 /* Levels.json in Resources */ = {isa = PBXBuildFile; fileRef = 3FB9BB38436C9A8FA5DD3C01 /* Levels.json */; };
 		302922A994B773356F995090 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80220509F7F7A40E05A87A0 /* MenuView.swift */; };
@@ -38,6 +39,7 @@
 		3D651951415C08907219C18F /* PlayfieldDecor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3097D3DCDABA0630EAFE4827 /* PlayfieldDecor.swift */; };
 		3E68EBA01B0417ADF9395A9B /* PuzzleBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FE252160A8C739A1C80F44 /* PuzzleBoard.swift */; };
 		4041FF3B5327701BBAD0BAA4 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16617EFE319BE5FCBD36771C /* SplashView.swift */; };
+		41AD7538AAD849432827D3C2 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7F366CAC98EF33142C31A0B1 /* InfoPlist.strings */; };
 		448BC25C0A8B18E34A387A3A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D62E760E0F61E2888A6B6709 /* Assets.xcassets */; };
 		454B49E2C76F05274E8CDB0D /* PinballScene+Academy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899FD5F359576ECE98ABC7BC /* PinballScene+Academy.swift */; };
 		45FDA2CB3E30206941B658F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D62E760E0F61E2888A6B6709 /* Assets.xcassets */; };
@@ -65,6 +67,7 @@
 		651BB3DFEDD31E81CFDC13EA /* PuzzleGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F216E68958786FCBD155104 /* PuzzleGenerator.swift */; };
 		65A00373EB730553BB1BA9AC /* BallNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64FEF3E9C3277162566D29CB /* BallNode.swift */; };
 		66B42E52F4E16C9F9D8101E1 /* PinballScene+QA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526F228501CE8B084089FD25 /* PinballScene+QA.swift */; };
+		6806961205DF8135DFE2ECB3 /* Daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 6D7A9F9A595C2ED9F25B151F /* Daily.json */; };
 		688A8C4F45F13241CB990AAA /* PinballScene+Contacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931A54BDCE72970110C2CF1 /* PinballScene+Contacts.swift */; };
 		692EA9647304DFE8335323E7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A761376B00B933E42AF38285 /* PrivacyInfo.xcprivacy */; };
 		6DA5D9F8F0E939840094F6F4 /* AcademyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D23CCF13C9CE4EF8A2C7C40 /* AcademyView.swift */; };
@@ -74,10 +77,13 @@
 		702E9E84C93C136BB25155A3 /* Links.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896A88B171B9BE9EC7E0969C /* Links.swift */; };
 		739644576B4A4C36372C1757 /* PuzzleBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FE252160A8C739A1C80F44 /* PuzzleBoard.swift */; };
 		739EAF3ABD6DAEF70490173F /* PhysicsTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89DC04D91AC8DB619B81D3C2 /* PhysicsTuning.swift */; };
+		74E1F8140D97C550621255B0 /* DailyTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 764E082CB0E8C61E0E6E1D70 /* DailyTable.swift */; };
 		769DA0B2554A7D215D42CC4C /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A241850E4F417A30C17FC30 /* GameOverView.swift */; };
 		7715926A2F3371168531D21C /* PuzzleSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902D1B6F42B135EB5D3EEAE2 /* PuzzleSimulator.swift */; };
 		7910DE6D94F2F8144743A4FC /* RampNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 922485F32C4EE1B4FD7F1028 /* RampNode.swift */; };
 		7B58551CC0976CC16674531C /* PinballScene+QA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526F228501CE8B084089FD25 /* PinballScene+QA.swift */; };
+		7B8A4E700B603B325777AE9B /* DailyReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F447D9BFB3E5B2479FFE0A13 /* DailyReminder.swift */; };
+		7C54A1A36CC72DADA08360CA /* PuzzleEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F70BFB45E6F89887B9C970F /* PuzzleEffects.swift */; };
 		7DD96946640494B7D5EA2F27 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5557A92A622496CF13815508 /* Persistence.swift */; };
 		7F3D68F3E6128C8CC1FD5B5D /* TableGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F885410AFADE1E8DFFF70C1 /* TableGeometry.swift */; };
 		8025AFAD0277A95101F98C8C /* AcademyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD6B6298114AFD01646D124 /* AcademyTests.swift */; };
@@ -111,11 +117,14 @@
 		B78E4F3DB94A158177D92F71 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DAC5D91398AD7DB4084D2D /* SettingsView.swift */; };
 		BAB009895AFE8DAF1E5BDAA5 /* ScoreEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911A998E8DDD8E9455F5429E /* ScoreEngine.swift */; };
 		BCD2A7D6144C87FEF5A95A60 /* PinballScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D483D929B4ED048D2F268BA5 /* PinballScene.swift */; };
+		C0819E7437C1068096ABC4C4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7F366CAC98EF33142C31A0B1 /* InfoPlist.strings */; };
 		C1EFE85D8644E11D80B5BC84 /* PuzzleBoardCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC1850AC08A84C93883608F /* PuzzleBoardCanvas.swift */; };
 		C28AA75C860B706D47AA071A /* TableBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7B518064D1407CEC7580DC /* TableBuilder.swift */; };
 		C4C25F93E682D0772EB90DDD /* DotMatrixDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB36D531A92FFB6E9D068BD6 /* DotMatrixDisplay.swift */; };
 		C632897C4DD1F4143CE5277D /* PinballScene+Contacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931A54BDCE72970110C2CF1 /* PinballScene+Contacts.swift */; };
 		C83716FF775E06B32BF76161 /* PuzzleListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4FA01084705A30B941C96F /* PuzzleListView.swift */; };
+		C90E51A5CD616F6C2CBC783C /* DailyTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 764E082CB0E8C61E0E6E1D70 /* DailyTable.swift */; };
+		C94CAE3DE635A53D7A59D318 /* PuzzleEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F70BFB45E6F89887B9C970F /* PuzzleEffects.swift */; };
 		CB010E640E5300213688ABFA /* MissionEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8BF21B3270D63E5DDFA017 /* MissionEngineTests.swift */; };
 		CB7A252ED23738BFE81C40A3 /* DrillModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AF4F5052B7FF55D5C9EEBE /* DrillModel.swift */; };
 		CE0C5358F6355EFF916B8E11 /* TableSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BC6273B5349338FF9A8392 /* TableSnapshotTests.swift */; };
@@ -140,6 +149,7 @@
 		E97B4D401CEEE118EBBAB9B1 /* TextureFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CDFFC525BA630D64342DACA /* TextureFactory.swift */; };
 		E98F3AE6397D1B0E2843200F /* TableGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F885410AFADE1E8DFFF70C1 /* TableGeometry.swift */; };
 		EA3D54CBBD5EE94AD771150E /* PanelChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7360D50CB98364D1D032F34D /* PanelChrome.swift */; };
+		ED650392BB309504CFFE1B5C /* Daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 6D7A9F9A595C2ED9F25B151F /* Daily.json */; };
 		EDED8298E7661761DD0806DC /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF46C02125229318BBF1B51 /* PuzzleView.swift */; };
 		EE2886FF6CD4200917493984 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03F3ACB1207DAA21E8C1AFF /* AppSettings.swift */; };
 		F00E160BFF6B570C9143BF8D /* TableLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C19D063C722BA134DE37915 /* TableLayout.swift */; };
@@ -165,6 +175,7 @@
 		082B350C0B300E9C78782827 /* DrillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillView.swift; sourceTree = "<group>"; };
 		0958434D19A6E83E4C8719C0 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
 		0A241850E4F417A30C17FC30 /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverView.swift; sourceTree = "<group>"; };
+		0F70BFB45E6F89887B9C970F /* PuzzleEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleEffects.swift; sourceTree = "<group>"; };
 		16617EFE319BE5FCBD36771C /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		1CC1850AC08A84C93883608F /* PuzzleBoardCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleBoardCanvas.swift; sourceTree = "<group>"; };
 		277CB9D041A410094096F112 /* PinballScene+Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PinballScene+Effects.swift"; sourceTree = "<group>"; };
@@ -176,6 +187,7 @@
 		3F2B3115995A704043ECF50B /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
 		3F47A1EACA45CE731B8CF255 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 		3FB9BB38436C9A8FA5DD3C01 /* Levels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Levels.json; sourceTree = "<group>"; };
+		48993346E720A41EE60EFF7E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		4DAACD4E2D4F9218002B01E1 /* iVidiPinball.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iVidiPinball.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4E0DE2F140A41948B4B6A872 /* Academy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Academy.swift; sourceTree = "<group>"; };
 		4E2404C19A766EBB8B7A708B /* PuzzleSolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleSolver.swift; sourceTree = "<group>"; };
@@ -190,10 +202,13 @@
 		64BC6273B5349338FF9A8392 /* TableSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableSnapshotTests.swift; sourceTree = "<group>"; };
 		64FEF3E9C3277162566D29CB /* BallNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BallNode.swift; sourceTree = "<group>"; };
 		6CDFFC525BA630D64342DACA /* TextureFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextureFactory.swift; sourceTree = "<group>"; };
+		6D7A9F9A595C2ED9F25B151F /* Daily.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Daily.json; sourceTree = "<group>"; };
 		6ECC7CD30BC40830FCD9880B /* TableLighting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableLighting.swift; sourceTree = "<group>"; };
 		6F901F933A52C55FC4199273 /* PhysicsCategories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhysicsCategories.swift; sourceTree = "<group>"; };
+		72F9A30570FAAED9505B4601 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		7360D50CB98364D1D032F34D /* PanelChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelChrome.swift; sourceTree = "<group>"; };
 		73C6B5B162C3A1ED4D8920C8 /* FlipperNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipperNode.swift; sourceTree = "<group>"; };
+		764E082CB0E8C61E0E6E1D70 /* DailyTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyTable.swift; sourceTree = "<group>"; };
 		8155E69BBC7E1696D6A27FFC /* HighScoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighScoresView.swift; sourceTree = "<group>"; };
 		8779D44BD8FF85B09EB4995A /* HowToPlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HowToPlayView.swift; sourceTree = "<group>"; };
 		896A88B171B9BE9EC7E0969C /* Links.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Links.swift; sourceTree = "<group>"; };
@@ -238,6 +253,7 @@
 		EE29F5946A7CE427F340F965 /* KickModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KickModel.swift; sourceTree = "<group>"; };
 		F04FBBF82D8FFF1D6E45A51D /* ScoreEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreEngineTests.swift; sourceTree = "<group>"; };
 		F29712B3E9F10B42A69D2D7A /* GameModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModels.swift; sourceTree = "<group>"; };
+		F447D9BFB3E5B2479FFE0A13 /* DailyReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyReminder.swift; sourceTree = "<group>"; };
 		F6DAC5D91398AD7DB4084D2D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F73B580C6FDC6A09FE33303B /* PuzzleLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleLibrary.swift; sourceTree = "<group>"; };
 		FDC132A95A8D1D705AC39988 /* ArcadeRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcadeRulesTests.swift; sourceTree = "<group>"; };
@@ -340,8 +356,10 @@
 			isa = PBXGroup;
 			children = (
 				D62E760E0F61E2888A6B6709 /* Assets.xcassets */,
+				6D7A9F9A595C2ED9F25B151F /* Daily.json */,
 				3FB9BB38436C9A8FA5DD3C01 /* Levels.json */,
 				A761376B00B933E42AF38285 /* PrivacyInfo.xcprivacy */,
+				7F366CAC98EF33142C31A0B1 /* InfoPlist.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -349,6 +367,7 @@
 		AD28032AAC11DED56D032352 /* Puzzle */ = {
 			isa = PBXGroup;
 			children = (
+				764E082CB0E8C61E0E6E1D70 /* DailyTable.swift */,
 				D0FE252160A8C739A1C80F44 /* PuzzleBoard.swift */,
 				9F216E68958786FCBD155104 /* PuzzleGenerator.swift */,
 				F73B580C6FDC6A09FE33303B /* PuzzleLibrary.swift */,
@@ -372,6 +391,7 @@
 			children = (
 				D03F3ACB1207DAA21E8C1AFF /* AppSettings.swift */,
 				DD819B50F13323445F5B2EA9 /* AudioEngine.swift */,
+				F447D9BFB3E5B2479FFE0A13 /* DailyReminder.swift */,
 				51AF4F5052B7FF55D5C9EEBE /* DrillModel.swift */,
 				D0AF2EF62CF9FC2C20340C18 /* GameModel.swift */,
 				D7A015394187E1F3B599DBB9 /* HapticsEngine.swift */,
@@ -418,6 +438,7 @@
 				7360D50CB98364D1D032F34D /* PanelChrome.swift */,
 				AC45F26075193C6046AFEA40 /* PauseOverlay.swift */,
 				1CC1850AC08A84C93883608F /* PuzzleBoardCanvas.swift */,
+				0F70BFB45E6F89887B9C970F /* PuzzleEffects.swift */,
 				DE4FA01084705A30B941C96F /* PuzzleListView.swift */,
 				3BF46C02125229318BBF1B51 /* PuzzleView.swift */,
 				F6DAC5D91398AD7DB4084D2D /* SettingsView.swift */,
@@ -514,6 +535,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"pt-PT",
 			);
 			mainGroup = 4502F58912512E686FAA5C52;
 			minimizedProjectReferenceProxies = 1;
@@ -535,6 +557,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				448BC25C0A8B18E34A387A3A /* Assets.xcassets in Resources */,
+				ED650392BB309504CFFE1B5C /* Daily.json in Resources */,
+				C0819E7437C1068096ABC4C4 /* InfoPlist.strings in Resources */,
 				B78D300AED2185A0403BD2B0 /* Levels.json in Resources */,
 				692EA9647304DFE8335323E7 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -545,6 +569,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				45FDA2CB3E30206941B658F1 /* Assets.xcassets in Resources */,
+				6806961205DF8135DFE2ECB3 /* Daily.json in Resources */,
+				41AD7538AAD849432827D3C2 /* InfoPlist.strings in Resources */,
 				2FE5F7C172F5CB44D3FCF915 /* Levels.json in Resources */,
 				F0E77F8B6256171E5AA3D8FD /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -564,6 +590,8 @@
 				CF0C0245C120CF4860B8AEE2 /* AudioEngine.swift in Sources */,
 				65A00373EB730553BB1BA9AC /* BallNode.swift in Sources */,
 				AFE27918E67DC88C7DD40BF5 /* Components.swift in Sources */,
+				7B8A4E700B603B325777AE9B /* DailyReminder.swift in Sources */,
+				74E1F8140D97C550621255B0 /* DailyTable.swift in Sources */,
 				043D9C0A9EDB860CAE145AFF /* DotMatrixDisplay.swift in Sources */,
 				25CC5145157B1008A9B461E3 /* DrillModel.swift in Sources */,
 				CFC226605F7B1AFE47253FBA /* DrillView.swift in Sources */,
@@ -598,6 +626,7 @@
 				3D651951415C08907219C18F /* PlayfieldDecor.swift in Sources */,
 				739644576B4A4C36372C1757 /* PuzzleBoard.swift in Sources */,
 				C1EFE85D8644E11D80B5BC84 /* PuzzleBoardCanvas.swift in Sources */,
+				7C54A1A36CC72DADA08360CA /* PuzzleEffects.swift in Sources */,
 				651BB3DFEDD31E81CFDC13EA /* PuzzleGenerator.swift in Sources */,
 				098DEE94EF6D32EC6ABD8D69 /* PuzzleLibrary.swift in Sources */,
 				384C97F776472A80B408FBE7 /* PuzzleListView.swift in Sources */,
@@ -632,6 +661,8 @@
 				B54F58533CD20F298E9B3540 /* AudioEngine.swift in Sources */,
 				8CDB931023A5BB67E7811E19 /* BallNode.swift in Sources */,
 				0D4BD748543853FC29C26DB2 /* Components.swift in Sources */,
+				2DBB3CD02937B23D687EED65 /* DailyReminder.swift in Sources */,
+				C90E51A5CD616F6C2CBC783C /* DailyTable.swift in Sources */,
 				C4C25F93E682D0772EB90DDD /* DotMatrixDisplay.swift in Sources */,
 				CB7A252ED23738BFE81C40A3 /* DrillModel.swift in Sources */,
 				A247669E679C49A97A96BF7B /* DrillView.swift in Sources */,
@@ -666,6 +697,7 @@
 				8964AA30C21B29F2A3DAAEF4 /* PlayfieldDecor.swift in Sources */,
 				3E68EBA01B0417ADF9395A9B /* PuzzleBoard.swift in Sources */,
 				6431F8E1D1F818ABC0DF0CAB /* PuzzleBoardCanvas.swift in Sources */,
+				C94CAE3DE635A53D7A59D318 /* PuzzleEffects.swift in Sources */,
 				8B999EC73CF7C5B6050E667D /* PuzzleGenerator.swift in Sources */,
 				117B84C6EBE0968B951FF3F6 /* PuzzleLibrary.swift in Sources */,
 				C83716FF775E06B32BF76161 /* PuzzleListView.swift in Sources */,
@@ -718,6 +750,18 @@
 			targetProxy = 67F6F93394EE179999382127 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		7F366CAC98EF33142C31A0B1 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				48993346E720A41EE60EFF7E /* en */,
+				72F9A30570FAAED9505B4601 /* pt-PT */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		27168536817537529946517D /* Debug */ = {
@@ -846,7 +890,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -860,7 +904,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -906,7 +950,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -926,7 +970,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

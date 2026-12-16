@@ -13,6 +13,34 @@ enum Blueprint {
     static let danger = Color(platform: .hex(0xFF5C5C))
 }
 
+/// Board units, y up, to canvas points.
+struct BoardPen {
+    let scale: Double
+    let origin: CGPoint
+
+    init(size: CGSize) {
+        scale = min(size.width / PuzzleBoard.width, size.height / PuzzleBoard.height)
+        origin = CGPoint(x: (size.width - PuzzleBoard.width * scale) / 2,
+                         y: (size.height + PuzzleBoard.height * scale) / 2)
+    }
+
+    func point(_ v: Vec) -> CGPoint {
+        CGPoint(x: origin.x + v.x * scale, y: origin.y - v.y * scale)
+    }
+
+    func circle(_ c: Vec, _ r: Double) -> Path {
+        let p = point(c)
+        return Path(ellipseIn: CGRect(x: p.x - r * scale, y: p.y - r * scale,
+                                      width: r * 2 * scale, height: r * 2 * scale))
+    }
+
+    func path(_ points: [Vec]) -> Path {
+        var path = Path()
+        path.addLines(points.map(point))
+        return path
+    }
+}
+
 /// Draws a board. Used full size to play on and small as a picture of itself.
 struct PuzzleBoardCanvas: View {
 
@@ -27,10 +55,7 @@ struct PuzzleBoardCanvas: View {
 
     var body: some View {
         Canvas { context, size in
-            let scale = min(size.width / PuzzleBoard.width, size.height / PuzzleBoard.height)
-            let origin = CGPoint(x: (size.width - PuzzleBoard.width * scale) / 2,
-                                 y: (size.height + PuzzleBoard.height * scale) / 2)
-            let pen = Pen(scale: scale, origin: origin)
+            let pen = BoardPen(size: size)
             drawPaper(context, pen)
             drawDrains(context, pen)
             for piece in PuzzleBoard.frame { line(context, pen, piece, Blueprint.chalk, 0.16) }
@@ -43,28 +68,9 @@ struct PuzzleBoardCanvas: View {
         .background(Blueprint.paperDeep)
     }
 
-    /// Board units, y up, to canvas points.
-    private struct Pen {
-        let scale: Double
-        let origin: CGPoint
-        func point(_ v: Vec) -> CGPoint {
-            CGPoint(x: origin.x + v.x * scale, y: origin.y - v.y * scale)
-        }
-        func circle(_ c: Vec, _ r: Double) -> Path {
-            let p = point(c)
-            return Path(ellipseIn: CGRect(x: p.x - r * scale, y: p.y - r * scale,
-                                          width: r * 2 * scale, height: r * 2 * scale))
-        }
-        func path(_ points: [Vec]) -> Path {
-            var path = Path()
-            path.addLines(points.map(point))
-            return path
-        }
-    }
-
     // MARK: - Paper
 
-    private func drawPaper(_ context: GraphicsContext, _ pen: Pen) {
+    private func drawPaper(_ context: GraphicsContext, _ pen: BoardPen) {
         let sheet = CGRect(x: pen.origin.x, y: pen.origin.y - PuzzleBoard.height * pen.scale,
                            width: PuzzleBoard.width * pen.scale, height: PuzzleBoard.height * pen.scale)
         context.fill(Path(sheet), with: .linearGradient(
@@ -83,7 +89,7 @@ struct PuzzleBoardCanvas: View {
     }
 
     /// Where the ball is lost, hatched in red.
-    private func drawDrains(_ context: GraphicsContext, _ pen: Pen) {
+    private func drawDrains(_ context: GraphicsContext, _ pen: BoardPen) {
         let middle = PuzzleBoard.width / 2
         var gaps = [(middle - PuzzleBoard.drainHalfWidth, middle + PuzzleBoard.drainHalfWidth)]
         if board.outlanes {
@@ -117,14 +123,14 @@ struct PuzzleBoardCanvas: View {
 
     // MARK: - Pieces
 
-    private func line(_ context: GraphicsContext, _ pen: Pen, _ piece: PuzzlePiece,
+    private func line(_ context: GraphicsContext, _ pen: BoardPen, _ piece: PuzzlePiece,
                       _ color: Color, _ width: Double, dash: [CGFloat] = []) {
         guard let b = piece.b else { return }
         context.stroke(pen.path([piece.a, b]), with: .color(color),
                        style: StrokeStyle(lineWidth: width * pen.scale, lineCap: .round, dash: dash))
     }
 
-    private func draw(_ index: Int, _ context: GraphicsContext, _ pen: Pen) {
+    private func draw(_ index: Int, _ context: GraphicsContext, _ pen: BoardPen) {
         let piece = board.pieces[index]
         let lit = state.isLit(index)
         let flash = flashing == index
@@ -150,7 +156,10 @@ struct PuzzleBoardCanvas: View {
                            lineWidth: hair)
 
         case .target:
-            if lit { line(context, pen, piece, Blueprint.goal.opacity(0.35), 0.6) }
+            if lit {
+                line(context, pen, piece, Blueprint.goal.opacity(0.16), 1.0)
+                line(context, pen, piece, Blueprint.goal.opacity(0.35), 0.6)
+            }
             line(context, pen, piece, Blueprint.goal, 0.26)
             if !lit { line(context, pen, piece, Blueprint.paperDeep, 0.13) }
 
@@ -209,7 +218,7 @@ struct PuzzleBoardCanvas: View {
     }
 
     private func symbol(_ name: String, at centre: Vec, size: Double, color: Color,
-                        _ context: GraphicsContext, _ pen: Pen) {
+                        _ context: GraphicsContext, _ pen: BoardPen) {
         let text = Text(Image(systemName: name))
             .font(.system(size: size * pen.scale, weight: .bold))
             .foregroundStyle(color)
@@ -218,7 +227,7 @@ struct PuzzleBoardCanvas: View {
 
     // MARK: - The flip
 
-    private func drawAim(_ context: GraphicsContext, _ pen: Pen) {
+    private func drawAim(_ context: GraphicsContext, _ pen: BoardPen) {
         guard let aim, aim.path.count > 1 else { return }
         // A warp breaks the line: in at one end, out at the other.
         var runs: [[Vec]] = [[]]
@@ -237,7 +246,7 @@ struct PuzzleBoardCanvas: View {
         }
     }
 
-    private func drawFlippers(_ context: GraphicsContext, _ pen: Pen) {
+    private func drawFlippers(_ context: GraphicsContext, _ pen: BoardPen) {
         for side in [FlipperSide.left, .right] {
             let tip = raised == side ? Vec(side.tip.x, side.pivot.y + 0.62) : side.tip
             let active = !isThumbnail && state.side == side
@@ -248,7 +257,7 @@ struct PuzzleBoardCanvas: View {
         }
     }
 
-    private func drawBall(_ context: GraphicsContext, _ pen: Pen) {
+    private func drawBall(_ context: GraphicsContext, _ pen: BoardPen) {
         for (index, point) in trail.enumerated() {
             let age = Double(index + 1) / Double(trail.count + 1)
             context.fill(pen.circle(point, PuzzleBoard.ballRadius * age * 0.7),
