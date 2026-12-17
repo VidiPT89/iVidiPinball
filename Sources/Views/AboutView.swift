@@ -50,7 +50,7 @@ struct AboutView: View {
 
                     HStack {
                         Text(settings.t("about.version"))
-                            .font(Typography.body(14))
+                            .readable(14)
                             .foregroundStyle(palette.dimColor)
                         Spacer()
                         Text(AppInfo.version)
@@ -79,7 +79,7 @@ struct AboutView: View {
                     .foregroundStyle(palette.accentColor)
                     .frame(width: 22)
                 Text(title)
-                    .font(Typography.body(14))
+                    .readable(14)
                     .foregroundStyle(palette.dimColor)
                 Spacer()
                 Text(value)

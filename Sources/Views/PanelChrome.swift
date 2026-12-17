@@ -67,11 +67,11 @@ struct SettingRow<Control: View>: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(Typography.body(15))
+                    .readable(15)
                     .foregroundStyle(palette.textColor)
                 if let subtitle {
                     Text(subtitle)
-                        .font(Typography.label(11))
+                        .readable(11, Typography.label)
                         .foregroundStyle(palette.faintColor)
                 }
             }

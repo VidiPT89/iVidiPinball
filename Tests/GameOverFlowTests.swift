@@ -24,7 +24,7 @@ final class GameOverFlowTests: XCTestCase {
 
     func testAThreeBallGameEndsAndReportsTheScoreItFinishedOn() {
         let session = GameSession()
-        _ = session.startGame(ballCount: 3, at: 0)
+        session.startGame(ballCount: 3, at: 0)
 
         var finalScore: Int?
         for ball in 1...3 {
@@ -46,7 +46,7 @@ final class GameOverFlowTests: XCTestCase {
 
     func testAFiveBallGameTakesFiveBalls() {
         let session = GameSession()
-        _ = session.startGame(ballCount: 5, at: 0)
+        session.startGame(ballCount: 5, at: 0)
 
         for ball in 1...4 {
             let base = Double(ball) * 100
@@ -71,7 +71,7 @@ final class GameOverFlowTests: XCTestCase {
 
     func testRankReflectsWhatIsAlreadyThere() {
         for score in [500_000, 300_000, 100_000] {
-            settings.recordGame(score: score, initials: "DAM", missionsCompleted: 1,
+            settings.recordGame(score: score, missionsCompleted: 1,
                                 ballsPlayed: 3, jackpots: 0, bestCombo: 1, duration: 60)
         }
         XCTAssertEqual(settings.rank(for: 400_000), 1, "second best")
@@ -81,9 +81,10 @@ final class GameOverFlowTests: XCTestCase {
 
     // MARK: - Writing it down
 
-    func testSavingWithInitialsAddsAnEntryAndCountsTheGame() {
-        settings.recordGame(score: 250_000, initials: "DAM", missionsCompleted: 2,
-                            ballsPlayed: 3, jackpots: 4, bestCombo: 6, duration: 180)
+    func testSavingWithInitialsAddsAnEntryAndCountsTheGame() throws {
+        let entry = settings.recordGame(score: 250_000, missionsCompleted: 2,
+                                        ballsPlayed: 3, jackpots: 4, bestCombo: 6, duration: 180)
+        settings.sign(try XCTUnwrap(entry), initials: "dam")
 
         XCTAssertEqual(settings.saved.highScores.count, 1)
         XCTAssertEqual(settings.saved.highScores.first?.initials, "DAM")
@@ -101,7 +102,7 @@ final class GameOverFlowTests: XCTestCase {
     /// on the table under the default initials rather than being thrown away
     /// just after the screen announced it.
     func testLeavingTheInitialsBlankStillRecordsTheHighScore() {
-        settings.recordGame(score: 90_000, initials: nil, missionsCompleted: 0,
+        settings.recordGame(score: 90_000, missionsCompleted: 0,
                             ballsPlayed: 3, jackpots: 0, bestCombo: 2, duration: 90)
 
         XCTAssertEqual(settings.saved.highScores.first?.initials, HighScore.defaultInitials)
@@ -110,20 +111,39 @@ final class GameOverFlowTests: XCTestCase {
         XCTAssertEqual(settings.saved.lifetime.totalScore, 90_000)
     }
 
-    func testTheGameIsOnlyEverWrittenDownOnce() {
-        // The screen saves on Play Again, on Menu and on disappear, all guarded
-        // by one flag; this proves a second call would be visible if it leaked.
-        settings.recordGame(score: 10_000, initials: "AAA", missionsCompleted: 0,
-                            ballsPlayed: 1, jackpots: 0, bestCombo: 1, duration: 10)
-        settings.recordGame(score: 10_000, initials: "AAA", missionsCompleted: 0,
-                            ballsPlayed: 1, jackpots: 0, bestCombo: 1, duration: 10)
-        XCTAssertEqual(settings.saved.lifetime.gamesPlayed, 2,
-                       "the store itself does not deduplicate — the view must")
+    func testSigningChangesTheInitialsAndNothingElse() throws {
+        for score in [30_000, 10_000] {
+            settings.recordGame(score: score, missionsCompleted: 0, ballsPlayed: 3,
+                                jackpots: 0, bestCombo: 1, duration: 10)
+        }
+        let entry = try XCTUnwrap(settings.recordGame(
+            score: 20_000, missionsCompleted: 0, ballsPlayed: 3, jackpots: 0, bestCombo: 1, duration: 10))
+        settings.sign(entry, initials: "VID")
+        XCTAssertEqual(settings.saved.highScores.map(\.initials), ["AAA", "VID", "AAA"])
+        XCTAssertEqual(settings.saved.lifetime.gamesPlayed, 3)
+        XCTAssertEqual(settings.saved.lifetime.averageScore, 20_000)
     }
 
-    func testRecordsSurviveARelaunch() {
-        settings.recordGame(score: 123_456, initials: "VID", missionsCompleted: 3,
-                            ballsPlayed: 3, jackpots: 1, bestCombo: 4, duration: 200)
+    func testAScoreOffTheTableHasNothingToSign() {
+        XCTAssertNil(settings.recordGame(score: 0, missionsCompleted: 0, ballsPlayed: 3,
+                                         jackpots: 0, bestCombo: 1, duration: 10))
+        XCTAssertEqual(settings.saved.lifetime.gamesPlayed, 1, "the game still counts")
+    }
+
+    func testTimeSpentPausedIsNotTimePlayed() {
+        let model = GameModel()
+        let start = Date()
+        model.startedAt = start
+        model.setDisplayPaused(true, at: start.addingTimeInterval(60))
+        model.setDisplayPaused(false, at: start.addingTimeInterval(3_660))
+        XCTAssertEqual(start.addingTimeInterval(3_720).timeIntervalSince(model.startedAt), 120,
+                       accuracy: 0.001)
+    }
+
+    func testRecordsSurviveARelaunch() throws {
+        let entry = settings.recordGame(score: 123_456, missionsCompleted: 3,
+                                        ballsPlayed: 3, jackpots: 1, bestCombo: 4, duration: 200)
+        settings.sign(try XCTUnwrap(entry), initials: "VID")
         settings.language = .pt
         settings.theme = .dark
         settings.ballCount = 5
@@ -139,7 +159,7 @@ final class GameOverFlowTests: XCTestCase {
     }
 
     func testClearingRecordsLeavesTheSettingsAlone() {
-        settings.recordGame(score: 5_000, initials: "DAM", missionsCompleted: 0,
+        settings.recordGame(score: 5_000, missionsCompleted: 0,
                             ballsPlayed: 1, jackpots: 0, bestCombo: 1, duration: 10)
         settings.language = .pt
         settings.clearRecords()

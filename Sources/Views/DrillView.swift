@@ -79,7 +79,7 @@ struct DrillView: View {
                                value: model.resultCount)
                 }
                 .gameKeyboardControls(scene: scene, model: gameModel,
-                                      pause: {}, resume: {})
+                                      pause: leave, resume: {})
 
                 if showsLesson {
                     LessonCard(drill: drill, onStart: start, onBack: leave)
@@ -245,7 +245,7 @@ private struct LessonCard: View {
                                 .font(Typography.display(24))
                                 .foregroundStyle(palette.textColor)
                             Text(settings.t("drill.\(drill.rawValue).skill"))
-                                .font(Typography.body(13))
+                                .readable(13)
                                 .foregroundStyle(palette.dimColor)
                         }
                     }
@@ -274,7 +274,7 @@ private struct LessonCard: View {
         VStack(alignment: .leading, spacing: 5) {
             SectionLabel(text: settings.t(title))
             Text(settings.t(body))
-                .font(Typography.body(14))
+                .readable(14)
                 .foregroundStyle(palette.textColor)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -2,7 +2,6 @@ import Foundation
 
 struct Mission: Equatable, Identifiable {
     let id: String
-    let order: Int
     let target: Int
     let timeLimit: TimeInterval?
     let reward: Int
@@ -19,25 +18,25 @@ struct Mission: Equatable, Identifiable {
 final class MissionEngine {
 
     static let catalog: [Mission] = [
-        Mission(id: "warmUp", order: 0, target: 5, timeLimit: 20, reward: 150_000,
+        Mission(id: "warmUp", target: 5, timeLimit: 20, reward: 150_000,
                 grantsMultiplier: false, startsMultiball: false, isWizard: false,
                 failsOnDrain: false),
-        Mission(id: "rampRush", order: 1, target: 4, timeLimit: 30, reward: 200_000,
+        Mission(id: "rampRush", target: 4, timeLimit: 30, reward: 200_000,
                 grantsMultiplier: true, startsMultiball: false, isWizard: false,
                 failsOnDrain: false),
-        Mission(id: "targetFrenzy", order: 2, target: 5, timeLimit: nil, reward: 250_000,
+        Mission(id: "targetFrenzy", target: 5, timeLimit: nil, reward: 250_000,
                 grantsMultiplier: false, startsMultiball: false, isWizard: false,
                 failsOnDrain: true),
-        Mission(id: "orbitLoop", order: 3, target: 3, timeLimit: 25, reward: 300_000,
+        Mission(id: "orbitLoop", target: 3, timeLimit: 25, reward: 300_000,
                 grantsMultiplier: false, startsMultiball: false, isWizard: false,
                 failsOnDrain: false),
-        Mission(id: "lock3", order: 4, target: 3, timeLimit: nil, reward: 0,
+        Mission(id: "lock3", target: 3, timeLimit: nil, reward: 0,
                 grantsMultiplier: false, startsMultiball: true, isWizard: false,
                 failsOnDrain: false),
-        Mission(id: "jackpotHunt", order: 5, target: 3, timeLimit: nil, reward: 400_000,
+        Mission(id: "jackpotHunt", target: 3, timeLimit: nil, reward: 400_000,
                 grantsMultiplier: false, startsMultiball: false, isWizard: false,
                 failsOnDrain: false),
-        Mission(id: "finalShot", order: 6, target: 12, timeLimit: 60, reward: 1_000_000,
+        Mission(id: "finalShot", target: 12, timeLimit: 60, reward: 1_000_000,
                 grantsMultiplier: false, startsMultiball: false, isWizard: true,
                 failsOnDrain: false),
     ]

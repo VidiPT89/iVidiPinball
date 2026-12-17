@@ -11,10 +11,10 @@ struct GameOverView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var initials = ""
-    @State private var hasSaved = false
+    @State private var hasSigned = false
     @State private var appeared = false
 
-    private var isHighScore: Bool { model.highScoreRank != nil && !hasSaved }
+    private var isHighScore: Bool { model.highScoreRank != nil && !hasSigned }
 
     var body: some View {
         ZStack {
@@ -24,7 +24,7 @@ struct GameOverView: View {
 
             // The card is centred in the window rather than pinned to the top,
             // but still scrolls if it outgrows the space (long translations,
-            // large Dynamic Type, a short window).
+            // a short window).
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 20) {
@@ -64,13 +64,13 @@ struct GameOverView: View {
                             NeonButton(title: settings.t("gameover.playAgain"),
                                        systemImage: "arrow.clockwise",
                                        kind: .primary) {
-                                saveIfNeeded()
+                                sign()
                                 onPlayAgain()
                             }
                             NeonButton(title: settings.t("gameover.menu"),
                                        systemImage: "house.fill",
                                        kind: .ghost) {
-                                saveIfNeeded()
+                                sign()
                                 onMenu()
                             }
                         }
@@ -91,7 +91,6 @@ struct GameOverView: View {
                 appeared = true
             }
         }
-        .onDisappear { saveIfNeeded() }
     }
 
     // MARK: - Pieces
@@ -126,7 +125,7 @@ struct GameOverView: View {
                             .font(Typography.label(12))
                             .foregroundStyle(palette.dimColor)
                         Spacer()
-                        Text(max(settings.bestScore, model.finalScore).grouped)
+                        Text(settings.bestScore.grouped)
                             .font(Typography.mono(13))
                             .foregroundStyle(palette.textColor)
                     }
@@ -173,7 +172,7 @@ struct GameOverView: View {
                                 .filter(\.isLetter).prefix(3))
                         }
 
-                    Button(settings.t("gameover.save")) { saveIfNeeded() }
+                    Button(settings.t("gameover.save")) { sign() }
                         .font(Typography.title(16))
                         .foregroundStyle(Color(platform: .hex(0x14100A)))
                         .padding(.horizontal, 18)
@@ -188,17 +187,12 @@ struct GameOverView: View {
         }
     }
 
-    /// Records the game exactly once, whichever way the player leaves.
-    private func saveIfNeeded() {
-        guard !hasSaved else { return }
-        hasSaved = true
-        settings.recordGame(
-            score: model.finalScore,
-            initials: initials.isEmpty ? nil : initials,
-            missionsCompleted: model.missionsCompleted,
-            ballsPlayed: model.ballsPlayed,
-            jackpots: model.jackpotCount,
-            bestCombo: model.bestCombo,
-            duration: Date().timeIntervalSince(model.startedAt))
+    /// The game is already on the table; this only adds who played it, on
+    /// Save or on the way out with initials typed. Before leaving, because a
+    /// new game forgets the entry.
+    private func sign() {
+        guard !hasSigned, !initials.isEmpty, let id = model.highScoreID else { return }
+        hasSigned = true
+        settings.sign(id, initials: initials)
     }
 }

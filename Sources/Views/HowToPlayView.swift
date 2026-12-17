@@ -26,11 +26,11 @@ struct HowToPlayView: View {
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(palette.accentColor)
                             Text(settings.t("howto.\(topic.key).title"))
-                                .font(Typography.title(17))
+                                .readable(17, Typography.title)
                                 .foregroundStyle(palette.textColor)
                         }
                         Text(settings.t("howto.\(topic.key).body"))
-                            .font(Typography.body(14))
+                            .readable(14)
                             .foregroundStyle(palette.dimColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -57,7 +57,7 @@ struct HowToPlayView: View {
     private func scoreRow(_ key: String, _ value: Int) -> some View {
         HStack {
             Text(settings.t(key))
-                .font(Typography.body(14))
+                .readable(14)
                 .foregroundStyle(palette.dimColor)
             Spacer()
             Text(value.grouped)

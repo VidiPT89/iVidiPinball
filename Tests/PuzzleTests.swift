@@ -337,6 +337,31 @@ final class PuzzleModelTests: XCTestCase {
         XCTAssertFalse(model.canUndo)
     }
 
+    /// A hint is for the position it was asked in. Undoing meanwhile used to
+    /// save that old position over the new one when the answer arrived.
+    func testUndoingForgetsAHintStillBeingWorkedOut() async throws {
+        let board = PuzzleLibrary.boards[5]
+        let simulator = PuzzleSimulator(board: board)
+        let model = PuzzleModel(board: board)
+        var kept: PuzzleProgress?
+        model.onProgress = { kept = $0 }
+        model.flip = try XCTUnwrap(Flip.all.first {
+            let result = simulator.play($0, from: board.initialState)
+            return result.end != .drained && result.state.lit != 0 && !board.isSolved(result.state)
+        })
+        model.play()
+        try await waitForTheBall(model)
+        let flip = model.flip
+        model.hint()
+        model.undo()
+        XCTAssertFalse(model.isThinking)
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertFalse(model.usedHint)
+        XCTAssertEqual(model.flip, flip)
+        XCTAssertEqual(kept?.state, board.initialState)
+        XCTAssertEqual(kept?.history, [])
+    }
+
     /// Leaving while the ball rolls keeps the flip, and coming back starts
     /// from where the ball was going to stop.
     func testLeavingMidFlipKeepsTheFlip() throws {

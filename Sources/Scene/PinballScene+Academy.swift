@@ -24,7 +24,7 @@ extension PinballScene {
         releaseAllFlippers()
         saucerReadyAt.removeAll()
         bonusCountdown = 0
-        _ = session.startGame(ballCount: 1, at: sceneTime)
+        session.startGame(ballCount: 1, at: sceneTime)
         // The contact handlers only listen while a ball is in play.
         _ = session.launchBall(at: sceneTime)
         setGeneralIllumination(on: true)
@@ -102,9 +102,9 @@ extension PinballScene {
         tallyForQA(event)
         #endif
         if case .ballDrained = event {
-            judge.drained(at: sceneTime)
+            judge.drained()
         } else {
-            judge.tableEvent(event, at: sceneTime)
+            judge.tableEvent(event)
             // The table still lights up and sounds as it would in a game.
             playDrillSound(for: event)
         }

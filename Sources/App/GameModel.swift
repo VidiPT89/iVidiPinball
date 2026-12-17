@@ -7,29 +7,18 @@ import SwiftUI
 final class GameModel {
 
     struct Banner: Equatable {
-        let key: String
-        let style: Style
+        var key: String
+        var style: Style
         /// A second line, such as the points a jackpot was worth.
-        let detail: String?
+        var detail: String?
         /// A second line still to be translated, such as a mission's goal.
         /// Kept as a key so the display follows a change of language.
-        let detailKey: String?
+        var detailKey: String?
         /// When the display starts showing it. A message that arrives during
         /// the bonus count waits for the count to finish.
-        let showsAt: Date
-        let id: UUID
+        var showsAt = Date()
 
         enum Style { case neutral, good, great, bad }
-
-        init(key: String, style: Style, detail: String? = nil, detailKey: String? = nil,
-             showsAt: Date = Date()) {
-            self.key = key
-            self.style = style
-            self.detail = detail
-            self.detailKey = detailKey
-            self.showsAt = showsAt
-            self.id = UUID()
-        }
     }
 
     var score = 0
@@ -52,6 +41,8 @@ final class GameModel {
     var isGameOver = false
     var finalScore = 0
     var highScoreRank: Int?
+    /// The entry this game put on the table, waiting for initials.
+    var highScoreID: HighScore.ID?
 
     var banner: Banner?
     /// The bonus the display is counting out, and when it started.
@@ -66,10 +57,9 @@ final class GameModel {
         } else if let start = displayPausedAt {
             let duration = date.timeIntervalSince(start)
             bonusStartedAt = bonusStartedAt?.addingTimeInterval(duration)
-            if let message = banner {
-                banner = Banner(key: message.key, style: message.style, detail: message.detail,
-                                detailKey: message.detailKey, showsAt: message.showsAt.addingTimeInterval(duration))
-            }
+            banner?.showsAt.addTimeInterval(duration)
+            // A game left paused overnight is not eight hours of play.
+            startedAt.addTimeInterval(duration)
             displayPausedAt = nil
         }
     }
@@ -104,6 +94,7 @@ final class GameModel {
         isGameOver = false
         finalScore = 0
         highScoreRank = nil
+        highScoreID = nil
         banner = nil
         bonus = nil
         bonusStartedAt = nil

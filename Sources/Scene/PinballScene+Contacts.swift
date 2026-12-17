@@ -18,7 +18,7 @@ extension PinballScene: @preconcurrency SKPhysicsContactDelegate {
         case PhysicsCategory.slingshot:
             hitSlingshot(ball, node: other.node)
         case PhysicsCategory.target:
-            hitTarget(ball, node: other.node)
+            hitTarget(other.node)
         case PhysicsCategory.rollover:
             hitRollover(other.node)
         case PhysicsCategory.spinner:
@@ -68,13 +68,13 @@ extension PinballScene: @preconcurrency SKPhysicsContactDelegate {
                                     normal: sling.faceNormal,
                                     reach: geometry.length(TableLayout.ballRadius * 1.6))
         else { return }
-        sling.fire(palette: palette, reduceMotion: reduceMotion)
+        sling.fire(reduceMotion: reduceMotion)
         kick(ball, normal: sling.faceNormal,
              speed: geometry.length(PhysicsTuning.slingshotKickSpeed))
         dispatch(.slingshot(side: sling.side))
     }
 
-    private func hitTarget(_ ball: BallNode, node: SKNode?) {
+    private func hitTarget(_ node: SKNode?) {
         guard let target = node as? TargetNode else { return }
         switch target.kind {
         case .drop:

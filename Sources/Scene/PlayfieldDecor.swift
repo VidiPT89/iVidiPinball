@@ -132,11 +132,6 @@ struct InsertBank {
     var jackpot: InsertLamp?
     /// The mission ladder under the arch, keyed by mission id.
     var missions: [String: InsertLamp] = [:]
-
-    var all: [InsertLamp] {
-        Array(rampArrows.values) + Array(orbitArrows.values) + multipliers
-            + [shootAgain, jackpot].compactMap { $0 } + Array(missions.values)
-    }
 }
 
 // MARK: - Building the decor

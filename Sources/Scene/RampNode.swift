@@ -9,7 +9,6 @@ import SpriteKit
 /// core made it read as a slot cut into the table instead.
 final class RampNode: SKNode {
 
-    let side: TableSide
     /// The outline of the track, for the table's shadow layer to cast.
     private(set) var deckPath: CGPath?
 
@@ -25,7 +24,6 @@ final class RampNode: SKNode {
     private static let wireHalfWidth: CGFloat = 0.011
 
     init(config: TableLayout.Ramp, geometry: TableGeometry, palette: Palette) {
-        side = config.side
         super.init()
 
         let centre = geometry.smoothPoints(through: config.path)
@@ -42,7 +40,7 @@ final class RampNode: SKNode {
         addChild(rungs)
         addChild(flare)
 
-        buildSurface(left: left, right: right, geometry: geometry)
+        buildSurface(left: left, right: right)
         buildRails(left: left, right: right, geometry: geometry)
         buildRungs(left: left, right: right, from: apex, geometry: geometry)
         buildFlare(at: centre[0], towards: centre[1], geometry: geometry)
@@ -92,8 +90,7 @@ final class RampNode: SKNode {
         return (left, right)
     }
 
-    private func buildSurface(left: [CGPoint], right: [CGPoint],
-                              geometry: TableGeometry) {
+    private func buildSurface(left: [CGPoint], right: [CGPoint]) {
         let path = CGMutablePath()
         path.addLines(between: left)
         path.addLines(between: right.reversed())

@@ -10,7 +10,7 @@ final class ArcadeRulesTests: XCTestCase {
     override func setUp() {
         super.setUp()
         session = GameSession()
-        _ = session.startGame(ballCount: 3, at: 0)
+        session.startGame(ballCount: 3, at: 0)
     }
 
     private func skillShotPoints(in effects: [GameEffect]) -> Int? {

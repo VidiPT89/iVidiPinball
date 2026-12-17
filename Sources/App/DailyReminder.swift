@@ -48,6 +48,12 @@ struct DailyReminder: Equatable {
         }
     }
 
+    /// Whether the player has turned the app's notifications off in the
+    /// system settings, which the app is never told about.
+    static func isDenied() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    }
+
     static func askPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound])) ?? false

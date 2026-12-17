@@ -30,8 +30,21 @@ enum Typography {
 }
 
 extension View {
-    /// Caps Dynamic Type inside the HUD, where an unbounded size breaks layout.
-    func hudTypeSize() -> some View {
-        dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    /// Running text that follows the text size set in the system. Only for
+    /// screens that scroll: the boards and the table have nowhere to grow.
+    func readable(_ size: CGFloat, _ font: @escaping (CGFloat) -> Font = Typography.body) -> some View {
+        modifier(ReadableText(size: size, font: font))
     }
+}
+
+private struct ReadableText: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let font: (CGFloat) -> Font
+
+    init(size: CGFloat, font: @escaping (CGFloat) -> Font) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.font = font
+    }
+
+    func body(content: Content) -> some View { content.font(font(size)) }
 }

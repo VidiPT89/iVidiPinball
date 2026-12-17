@@ -92,8 +92,7 @@ final class PuzzleModel {
 
     func play() {
         guard phase == .aiming else { return }
-        thinking?.cancel()
-        isThinking = false
+        stopThinking()
         let outcome = simulator.play(flip, from: state)
         let solved = board.isSolved(outcome.state)
         let lost = outcome.end == .drained && !solved
@@ -128,6 +127,8 @@ final class PuzzleModel {
     /// The flip still counts: otherwise every board could be solved by trying.
     func undo() {
         guard canUndo, let previous = history.popLast() else { return }
+        // A hint still being worked out is for the position being left.
+        stopThinking()
         notice = nil
         settle(in: previous)
         keep(previous)
@@ -178,10 +179,14 @@ final class PuzzleModel {
         }
     }
 
-    func stop() {
-        rolling?.cancel()
+    private func stopThinking() {
         thinking?.cancel()
         isThinking = false
+    }
+
+    func stop() {
+        rolling?.cancel()
+        stopThinking()
         raisedFlipper = nil
         flashing = nil
         trail = []

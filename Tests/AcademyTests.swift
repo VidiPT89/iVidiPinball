@@ -32,7 +32,7 @@ final class AcademyTests: XCTestCase {
 
     func testDrainingWithoutEverFlippingSaysSo() {
         let judge = DrillJudge(goal: .cradle, at: 0)
-        judge.drained(at: 2)
+        judge.drained()
         XCTAssertEqual(judge.result, DrillAttemptResult(success: false, feedback: .noFlip,
                                                         bladePosition: nil, timingMs: nil))
     }
@@ -41,7 +41,7 @@ final class AcademyTests: XCTestCase {
         let judge = DrillJudge(goal: .cradle, at: 0)
         judge.flipperTouched(.right, at: 1.0)
         judge.flipperPressed(.right, bladePosition: 0.6, at: 1.05)
-        judge.drained(at: 2)
+        judge.drained()
         XCTAssertEqual(judge.result?.feedback, .flippedIntoIt)
         XCTAssertEqual(judge.result?.timingMs, 50)
     }
@@ -105,7 +105,7 @@ final class AcademyTests: XCTestCase {
         let judge = DrillJudge(goal: .shot(.ramp), at: 0)
         judge.flipperPressed(.left, bladePosition: 0.74, at: 2)
         judge.tick(at: 2.2, ballY: 0.7, cradledOn: nil)
-        judge.tableEvent(.rampCompleted(side: .right), at: 3)
+        judge.tableEvent(.rampCompleted(side: .right))
         XCTAssertEqual(judge.result?.success, true)
         XCTAssertEqual(judge.result?.bladePosition, 0.74)
     }
@@ -114,10 +114,10 @@ final class AcademyTests: XCTestCase {
         let judge = DrillJudge(goal: .shot(.standup), at: 0)
         judge.flipperPressed(.left, bladePosition: 0.5, at: 2)
         // Slingshots are not shots: the ball can clip one on its way.
-        judge.tableEvent(.slingshot(side: .left), at: 2.1)
+        judge.tableEvent(.slingshot(side: .left))
         XCTAssertNil(judge.result)
-        judge.tableEvent(.dropTarget(index: 2), at: 2.3)
-        judge.tableEvent(.standupTarget(index: 0), at: 2.5)
+        judge.tableEvent(.dropTarget(index: 2))
+        judge.tableEvent(.standupTarget(index: 0))
         XCTAssertEqual(judge.result?.success, false)
         XCTAssertEqual(judge.result?.struck, .dropTarget)
     }
@@ -132,9 +132,9 @@ final class AcademyTests: XCTestCase {
 
     func testNothingCountsOnceTheAttemptIsOver() {
         let judge = DrillJudge(goal: .shot(.ramp), at: 0)
-        judge.drained(at: 1)
+        judge.drained()
         let verdict = judge.result
-        judge.tableEvent(.rampCompleted(side: .left), at: 1.5)
+        judge.tableEvent(.rampCompleted(side: .left))
         XCTAssertEqual(judge.result, verdict)
     }
 
@@ -174,7 +174,7 @@ final class AcademyTests: XCTestCase {
         record.absorb(run)
         XCTAssertEqual(record.bestSuccesses, 7)
         XCTAssertEqual(record.hitBlades.count, 7)
-        XCTAssertEqual(record.missBlades.count, 3)
+        XCTAssertEqual(record.successRate, 70)
         let spot = try? XCTUnwrap(record.sweetSpot)
         XCTAssertNotNil(spot)
         XCTAssertGreaterThanOrEqual(spot?.lowerBound ?? 0, 0.70)

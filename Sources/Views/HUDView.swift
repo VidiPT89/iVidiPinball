@@ -18,7 +18,6 @@ struct HUDView: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
-        .hudTypeSize()
     }
 
     private var pauseButton: some View {

@@ -38,7 +38,6 @@ struct PuzzleView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .hudTypeSize()
         .overlay { if model.phase == .solved { solvedCard } }
         .animation(Motion.respectingReduceMotion(Motion.standard, reduceMotion: reduceMotion),
                    value: model.phase)

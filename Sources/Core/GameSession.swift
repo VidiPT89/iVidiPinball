@@ -63,7 +63,7 @@ final class GameSession {
 
     // MARK: - Lifecycle
 
-    func startGame(ballCount: Int, at time: TimeInterval) -> [GameEffect] {
+    func startGame(ballCount: Int, at time: TimeInterval) {
         self.ballCount = max(1, ballCount)
         currentBall = 1
         ballsInPlay = 0
@@ -81,7 +81,6 @@ final class GameSession {
         missions.reset()
         now = time
         phase = .ballReady
-        return []
     }
 
     func launchBall(at time: TimeInterval) -> [GameEffect] {

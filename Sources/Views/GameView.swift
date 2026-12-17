@@ -58,7 +58,15 @@ struct GameView: View {
         .onChange(of: reduceMotion) { _, new in scene.reduceMotion = new }
         .onChange(of: model.isGameOver) { _, isOver in
             guard isOver else { return }
+            // The rank first: once it is on the table the score ties with itself.
             model.highScoreRank = settings.rank(for: model.finalScore)
+            model.highScoreID = settings.recordGame(
+                score: model.finalScore,
+                missionsCompleted: model.missionsCompleted,
+                ballsPlayed: model.ballsPlayed,
+                jackpots: model.jackpotCount,
+                bestCombo: model.bestCombo,
+                duration: Date().timeIntervalSince(model.startedAt))
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active, !model.isGameOver { pause() }

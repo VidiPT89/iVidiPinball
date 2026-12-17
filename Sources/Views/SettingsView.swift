@@ -104,6 +104,12 @@ struct SettingsView: View {
 
             footer
         }
+        .task {
+            if settings.reminderEnabled, await DailyReminder.isDenied() {
+                settings.reminderEnabled = false
+                reminderRefused = true
+            }
+        }
         .confirmationDialog(settings.t("settings.resetConfirm"),
                             isPresented: $showResetConfirmation,
                             titleVisibility: .visible) {

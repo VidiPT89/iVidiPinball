@@ -189,7 +189,7 @@ final class PinballScene: SKScene {
         magnetActiveUntil = 0
         gameGeneration += 1
         bonusCountdown = 0
-        _ = session.startGame(ballCount: ballCount, at: sceneTime)
+        session.startGame(ballCount: ballCount, at: sceneTime)
         model?.resetForNewGame(ballCount: ballCount)
         serveBall()
     }
@@ -293,7 +293,7 @@ final class PinballScene: SKScene {
         for flipper in parts.flippers where flipper.side == side {
             flipper.release()
         }
-        drillJudge?.flipperReleased(side, at: sceneTime)
+        drillJudge?.flipperReleased(side)
     }
 
     /// True when the one ball on the table is sitting still in the shooter

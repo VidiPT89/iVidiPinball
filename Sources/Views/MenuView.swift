@@ -36,7 +36,7 @@ struct MenuView: View {
                                systemImage: "hourglass",
                                kind: .primary,
                                action: onPuzzles)
-                    Text(settings.t("menu.puzzlesSubtitle"))
+                    Text(puzzlesSubtitle)
                         .font(Typography.body(13))
                         .foregroundStyle(palette.dimColor)
                         .padding(.bottom, 6)
@@ -88,6 +88,13 @@ struct MenuView: View {
     }
 
     // MARK: - Pieces
+
+    /// What the mode is, until the player knows; then whether today's board
+    /// is still waiting.
+    private var puzzlesSubtitle: String {
+        let waiting = !settings.saved.puzzles.isEmpty && settings.puzzleRecord(PuzzleDay().id) == nil
+        return settings.t(waiting ? "menu.dailyWaiting" : "menu.puzzlesSubtitle")
+    }
 
     private var topBar: some View {
         @Bindable var settings = settings
@@ -221,7 +228,8 @@ struct DriftingBallsBackground: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let seeds: [Seed] = (0..<7).map { index in
+    /// State, or every change to the settings would deal the balls again.
+    @State private var seeds: [Seed] = (0..<7).map { index in
         Seed(x: CGFloat.random(in: 0.05...0.95),
              size: CGFloat.random(in: 14...42),
              duration: Double.random(in: 9...20),

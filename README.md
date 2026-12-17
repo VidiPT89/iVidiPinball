@@ -20,7 +20,7 @@
 - ✅ **A board of the day**, generated on the device from the date, the same for everyone, harder towards the weekend, with a streak, the last 30 days to catch up on, a spoiler-free result to share and an optional reminder
 - ✅ **A proved minimum for every board**: a deterministic physics engine written for this mode, and a breadth-first solver that tries every flip a player could make
 - ✅ **Pick up where you left off**: a half-played board waits exactly as it was, and a long roll can be sped up
-- ✅ **Playable without reflexes**: nothing is timed, and the aiming line is also described in words for VoiceOver
+- ✅ **Playable without reflexes**: nothing is timed, the aiming line is also described in words for VoiceOver, and the instructions follow the text size set in the system
 - ✅ **Flipper Academy**: six drills for the skills real players learn (cradle, dead-flipper catch, tap pass, ramp, drop-target and jackpot-target shots), judged on the real table, with the reason for every miss, catch timing in milliseconds, a blade guide that charts where along the flipper you flipped, slow motion and bronze/silver/gold mastery
 - ✅ A full 90s playfield — three pop bumpers, two slingshots, a five-target drop bank, four standup targets, two ramps, two orbits, a spinner, two saucers, a magnet and the P-I-N-B rollover lanes
 - ✅ Two flippers on real pin joints, as on the classic 90s tables, a pull-and-release plunger, and a nudge that tilts the table if you push your luck three times in two seconds
@@ -29,7 +29,7 @@
 - ✅ An amber dot-matrix display for the score, jackpots, TILT and the end-of-ball bonus counted out line by line, which introduces every mission with its goal
 - ✅ Three-ball multiball where everything scores double, lit jackpots and super jackpots
 - ✅ Combo multiplier up to 8× on back-to-back ramps and orbits, player multiplier up to 5× from the lanes and the drop bank
-- ✅ Ball save, extra balls, end-of-ball bonus, a stuck-ball watchdog and a ten-entry high score table with initials
+- ✅ Ball save, extra balls, end-of-ball bonus, a stuck-ball watchdog, and a ten-entry high score table with initials, written down the moment the game ends
 - ✅ Lamp inserts that flash at the shot to make, general illumination that goes out on a tilt, lamp flashes on a jackpot and cabinet movement when nudged
 - ✅ Fully synthesised audio and Core Haptics — no sound files, every effect generated at launch
 - ✅ Bilingual PT-PT / English in-app language switch, independent of your device language

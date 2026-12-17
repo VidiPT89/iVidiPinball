@@ -108,7 +108,6 @@ enum FlipperSide: String, Codable, Hashable, Sendable {
     /// The pivot and the tip of the resting blade.
     var pivot: Vec { self == .left ? Vec(2.55, 1.95) : Vec(7.45, 1.95) }
     var tip: Vec { self == .left ? Vec(4.2, 1.3) : Vec(5.8, 1.3) }
-    var other: FlipperSide { self == .left ? .right : .left }
 }
 
 enum FlipPower: Int, CaseIterable, Codable, Hashable, Sendable {

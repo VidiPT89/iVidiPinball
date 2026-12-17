@@ -8,7 +8,7 @@ final class GameSessionTests: XCTestCase {
     override func setUp() {
         super.setUp()
         session = GameSession()
-        _ = session.startGame(ballCount: 3, at: 0)
+        session.startGame(ballCount: 3, at: 0)
     }
 
     // MARK: - Lifecycle
@@ -250,7 +250,7 @@ final class GameSessionTests: XCTestCase {
         }
         XCTAssertEqual(session.phase, .ballReady)
         XCTAssertEqual(session.score.score, 0)
-        _ = session.startGame(ballCount: 1, at: 2)
+        session.startGame(ballCount: 1, at: 2)
         _ = session.launchBall(at: 2)
         _ = session.handle(.ballDrained, at: 20)
         XCTAssertTrue(session.handle(.popBumper(index: 0), at: 21).isEmpty)
@@ -259,7 +259,7 @@ final class GameSessionTests: XCTestCase {
 
     func testRestartClearsOldBallSave() {
         _ = session.launchBall(at: 0)
-        _ = session.startGame(ballCount: 3, at: 1)
+        session.startGame(ballCount: 3, at: 1)
         XCTAssertFalse(session.isBallSaveActive)
     }
 
@@ -276,7 +276,7 @@ final class GameSessionTests: XCTestCase {
     }
 
     func testBonusCanEarnAnExtraBallOnTheLastBall() {
-        _ = session.startGame(ballCount: 1, at: 0)
+        session.startGame(ballCount: 1, at: 0)
         _ = session.launchBall(at: 0)
         _ = session.handle(.dropTarget(index: 0), at: 1)
         session.score.addRaw(ScoreValue.extraBallScoreThreshold - session.score.score - 500)
@@ -296,7 +296,7 @@ final class GameSessionTests: XCTestCase {
     func testComboHistoryDoesNotCarryIntoNewGame() {
         _ = session.launchBall(at: 0)
         _ = session.handle(.rampCompleted(side: .left), at: 1)
-        _ = session.startGame(ballCount: 3, at: 2)
+        session.startGame(ballCount: 3, at: 2)
         _ = session.launchBall(at: 2)
         _ = session.handle(.rampCompleted(side: .left), at: 3)
         XCTAssertEqual(session.score.comboMultiplier, 2)
@@ -339,7 +339,7 @@ final class GameSessionRegressionTests: XCTestCase {
     override func setUp() {
         super.setUp()
         session = GameSession()
-        _ = session.startGame(ballCount: 3, at: 0)
+        session.startGame(ballCount: 3, at: 0)
         _ = session.launchBall(at: 0)
     }
 

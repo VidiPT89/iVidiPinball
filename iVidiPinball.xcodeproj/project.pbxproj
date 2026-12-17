@@ -132,6 +132,7 @@
 		CF0C0245C120CF4860B8AEE2 /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD819B50F13323445F5B2EA9 /* AudioEngine.swift */; };
 		CF39DD54DFB9FF6FB98ACC85 /* PuzzleSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902D1B6F42B135EB5D3EEAE2 /* PuzzleSimulator.swift */; };
 		CFC226605F7B1AFE47253FBA /* DrillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082B350C0B300E9C78782827 /* DrillView.swift */; };
+		D1D3483134CDB6EF5D3AA117 /* TableLayout+Elements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A96E37FA05556254CC5559 /* TableLayout+Elements.swift */; };
 		D2D45FFF42B0F87BF51F6C3D /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0AF2EF62CF9FC2C20340C18 /* GameModel.swift */; };
 		D673E032C372F8FEF83618B0 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03F3ACB1207DAA21E8C1AFF /* AppSettings.swift */; };
 		D97E6701E12778AB2522881C /* GameModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29712B3E9F10B42A69D2D7A /* GameModels.swift */; };
@@ -182,6 +183,7 @@
 		307AD1CDAFA2EDB0CED99A2D /* iVidiPinball.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iVidiPinball.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3097D3DCDABA0630EAFE4827 /* PlayfieldDecor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayfieldDecor.swift; sourceTree = "<group>"; };
 		36C4816E9B83A89C91D59C0D /* MissionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionEngine.swift; sourceTree = "<group>"; };
+		38A96E37FA05556254CC5559 /* TableLayout+Elements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TableLayout+Elements.swift"; sourceTree = "<group>"; };
 		3BF46C02125229318BBF1B51 /* PuzzleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuzzleView.swift; sourceTree = "<group>"; };
 		3C19D063C722BA134DE37915 /* TableLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableLayout.swift; sourceTree = "<group>"; };
 		3F2B3115995A704043ECF50B /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
@@ -415,6 +417,7 @@
 				5C289E6B0518C86D8D2DF5ED /* PuzzleTests.swift */,
 				F04FBBF82D8FFF1D6E45A51D /* ScoreEngineTests.swift */,
 				98A61E45018414D4E5F41EA5 /* TableClearanceTests.swift */,
+				38A96E37FA05556254CC5559 /* TableLayout+Elements.swift */,
 				DCC55C4E77530A2E01B20D11 /* TableLayoutTests.swift */,
 				64BC6273B5349338FF9A8392 /* TableSnapshotTests.swift */,
 			);
@@ -736,6 +739,7 @@
 				0DF074A65F08EA1B64480206 /* PuzzleTests.swift in Sources */,
 				5D53F804FD9B1C4009590417 /* ScoreEngineTests.swift in Sources */,
 				4F71A55E5610A833DC1E09BF /* TableClearanceTests.swift in Sources */,
+				D1D3483134CDB6EF5D3AA117 /* TableLayout+Elements.swift in Sources */,
 				959126D1A2ECAC8400E37D8B /* TableLayoutTests.swift in Sources */,
 				CE0C5358F6355EFF916B8E11 /* TableSnapshotTests.swift in Sources */,
 			);

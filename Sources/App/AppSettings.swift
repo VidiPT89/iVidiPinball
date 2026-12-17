@@ -94,16 +94,20 @@ final class AppSettings {
 
     func rank(for score: Int) -> Int? { saved.rank(for: score) }
 
-    func recordGame(score: Int, initials: String?, missionsCompleted: Int,
-                    ballsPlayed: Int, jackpots: Int, bestCombo: Int,
-                    duration: TimeInterval) {
-        // A score that makes the table goes on it whether or not the player
-        // typed initials. Leaving without them used to throw away a new high
-        // score that the screen had just announced.
-        if score > 0, saved.rank(for: score) != nil {
-            let name = initials.flatMap { $0.isEmpty ? nil : $0 } ?? HighScore.defaultInitials
-            saved.insert(HighScore(initials: name, score: score,
-                                   missionsCompleted: missionsCompleted))
+    /// Writes a finished game down the moment it ends, so that closing the
+    /// app on the game-over screen does not lose it. A score that makes the
+    /// table goes on it under the default initials until it is signed.
+    ///
+    /// - Returns: the new entry on the table, if the score made it.
+    @discardableResult
+    func recordGame(score: Int, missionsCompleted: Int, ballsPlayed: Int, jackpots: Int,
+                    bestCombo: Int, duration: TimeInterval) -> HighScore.ID? {
+        var entry: HighScore?
+        if saved.rank(for: score) != nil {
+            let new = HighScore(initials: HighScore.defaultInitials, score: score,
+                                missionsCompleted: missionsCompleted)
+            saved.insert(new)
+            entry = new
         }
         saved.lifetime.gamesPlayed += 1
         saved.lifetime.ballsPlayed += ballsPlayed
@@ -111,6 +115,15 @@ final class AppSettings {
         saved.lifetime.bestCombo = max(saved.lifetime.bestCombo, bestCombo)
         saved.lifetime.totalScore += score
         saved.lifetime.playTime += duration
+        persist()
+        return entry?.id
+    }
+
+    /// Puts the player's initials on an entry already on the table.
+    func sign(_ id: HighScore.ID, initials: String) {
+        guard !initials.isEmpty,
+              let index = saved.highScores.firstIndex(where: { $0.id == id }) else { return }
+        saved.highScores[index].initials = HighScore.tidy(initials)
         persist()
     }
 
@@ -162,6 +175,11 @@ final class AppSettings {
     var puzzleStars: Int {
         PuzzleLibrary.boards.reduce(0) { $0 + (saved.puzzles[$1.id]?.stars ?? 0) }
     }
+
+    /// How many boards of the day have been solved, on the day or later.
+    var dailiesSolved: Int { saved.puzzles.keys.filter { PuzzleDay(id: $0) != nil }.count }
+
+    var perfectPuzzles: Int { saved.puzzles.values.filter(\.perfect).count }
 
     var dailyStreak: Int {
         DailyStreak.length(solved: Set(saved.puzzles.keys).subtracting(saved.lateDailies), today: Date())

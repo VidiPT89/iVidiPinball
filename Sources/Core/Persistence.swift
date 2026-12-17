@@ -49,11 +49,14 @@ struct HighScore: Codable, Equatable, Identifiable {
     var missionsCompleted: Int
 
     init(initials: String, score: Int, date: Date = Date(), missionsCompleted: Int) {
-        self.initials = String(initials.prefix(3)).uppercased()
+        self.initials = HighScore.tidy(initials)
         self.score = score
         self.date = date
         self.missionsCompleted = missionsCompleted
     }
+
+    /// Three capitals, as they go on the table.
+    static func tidy(_ initials: String) -> String { String(initials.prefix(3)).uppercased() }
 }
 
 struct LifetimeStats: Codable, Equatable {
@@ -63,12 +66,11 @@ struct LifetimeStats: Codable, Equatable {
     var bestCombo = 1
     var totalScore = 0
     var playTime: TimeInterval = 0
+
+    var averageScore: Int { gamesPlayed > 0 ? totalScore / gamesPlayed : 0 }
 }
 
 struct SavedData: Codable, Equatable {
-    static let currentVersion = 1
-
-    var version = SavedData.currentVersion
     var settings = GameSettings()
     var highScores: [HighScore] = []
     var lifetime = LifetimeStats()
@@ -138,7 +140,6 @@ extension LifetimeStats {
 extension SavedData {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? SavedData.currentVersion
         settings = try c.decodeIfPresent(GameSettings.self, forKey: .settings) ?? GameSettings()
         highScores = try c.decodeIfPresent([HighScore].self, forKey: .highScores) ?? []
         lifetime = try c.decodeIfPresent(LifetimeStats.self, forKey: .lifetime) ?? LifetimeStats()
@@ -149,8 +150,7 @@ extension SavedData {
     }
 }
 
-/// Codable round-trip on top of `UserDefaults`, with a version field so old
-/// payloads can be migrated instead of thrown away.
+/// Codable round-trip on top of `UserDefaults`.
 final class GameStore {
 
     private let key = "dev.ividi.ividipinball.save"
@@ -162,23 +162,11 @@ final class GameStore {
 
     func load() -> SavedData {
         guard let data = defaults.data(forKey: key) else { return SavedData() }
-        guard var decoded = try? JSONDecoder().decode(SavedData.self, from: data) else {
-            return SavedData()
-        }
-        decoded = migrate(decoded)
-        return decoded
+        return (try? JSONDecoder().decode(SavedData.self, from: data)) ?? SavedData()
     }
 
     func save(_ value: SavedData) {
         guard let data = try? JSONEncoder().encode(value) else { return }
         defaults.set(data, forKey: key)
-    }
-
-    private func migrate(_ value: SavedData) -> SavedData {
-        var result = value
-        if result.version < SavedData.currentVersion {
-            result.version = SavedData.currentVersion
-        }
-        return result
     }
 }

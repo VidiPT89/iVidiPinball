@@ -215,7 +215,7 @@ final class DrillJudge {
         }
     }
 
-    func flipperReleased(_ side: TableSide, at time: TimeInterval) {
+    func flipperReleased(_ side: TableSide) {
         guard !isOver else { return }
         pressedAt[side] = nil
     }
@@ -226,7 +226,7 @@ final class DrillJudge {
         firstContact = (side, time)
     }
 
-    func tableEvent(_ event: TableEvent, at time: TimeInterval) {
+    func tableEvent(_ event: TableEvent) {
         guard !isOver else { return }
         guard case .shot(let target) = goal else { return }
         // A shot is judged by the first thing it strikes. One that bounces
@@ -238,7 +238,7 @@ final class DrillJudge {
         }
     }
 
-    func drained(at time: TimeInterval) {
+    func drained() {
         guard !isOver else { return }
         switch goal {
         case .cradle, .deadCatch:
@@ -363,7 +363,6 @@ struct DrillRun: Equatable {
     var attempt: Int { min(results.count + 1, Self.attemptsPerRun) }
     var successes: Int { results.filter(\.success).count }
     var isFinished: Bool { results.count >= Self.attemptsPerRun }
-    var last: DrillAttemptResult? { results.last }
 
     mutating func record(_ result: DrillAttemptResult) {
         guard !isFinished else { return }
@@ -391,12 +390,12 @@ struct DrillRecord: Codable, Equatable {
     /// Blade positions of recent successful shots, newest last. They become
     /// the player's own aiming guide on the flipper.
     var hitBlades: [Double] = []
-    /// And of recent misses, so the guide can show both.
-    var missBlades: [Double] = []
 
     static let bladeMemory = 30
 
     var stars: Int { Mastery.stars(forSuccesses: bestSuccesses) }
+    /// Out of a hundred, over every run there has been.
+    var successRate: Int { attempts > 0 ? successes * 100 / attempts : 0 }
 
     mutating func absorb(_ run: DrillRun) {
         guard run.isFinished else { return }
@@ -404,16 +403,8 @@ struct DrillRecord: Codable, Equatable {
         bestSuccesses = max(bestSuccesses, run.successes)
         attempts += run.results.count
         successes += run.successes
-        for result in run.results {
-            guard let blade = result.bladePosition else { continue }
-            if result.success {
-                hitBlades.append(blade)
-            } else {
-                missBlades.append(blade)
-            }
-        }
+        hitBlades += run.results.filter(\.success).compactMap(\.bladePosition)
         hitBlades = Array(hitBlades.suffix(Self.bladeMemory))
-        missBlades = Array(missBlades.suffix(Self.bladeMemory))
     }
 
     /// The middle half of the player's successful shots, as a band along the
@@ -435,6 +426,5 @@ extension DrillRecord {
         attempts = try c.decodeIfPresent(Int.self, forKey: .attempts) ?? 0
         successes = try c.decodeIfPresent(Int.self, forKey: .successes) ?? 0
         hitBlades = try c.decodeIfPresent([Double].self, forKey: .hitBlades) ?? []
-        missBlades = try c.decodeIfPresent([Double].self, forKey: .missBlades) ?? []
     }
 }

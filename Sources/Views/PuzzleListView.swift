@@ -44,7 +44,7 @@ struct PuzzleListView: View {
                         .foregroundStyle(palette.textColor)
                         .accessibilityAddTraits(.isHeader)
                     Text(settings.t("puzzle.intro"))
-                        .font(Typography.body(14))
+                        .readable(14)
                         .foregroundStyle(palette.dimColor)
                         .fixedSize(horizontal: false, vertical: true)
                     dailyCard
@@ -92,10 +92,10 @@ struct PuzzleListView: View {
                     .frame(width: 75, height: 120)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(settings.t("puzzle.daily"))
-                            .font(Typography.title(20))
+                            .readable(20, Typography.title)
                             .foregroundStyle(palette.textColor)
                         Text(settings.t("puzzle.dailyBody"))
-                            .font(Typography.body(13))
+                            .readable(13)
                             .foregroundStyle(palette.dimColor)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(settings.t("puzzle.streak", settings.dailyStreak))

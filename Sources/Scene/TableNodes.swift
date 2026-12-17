@@ -418,7 +418,7 @@ final class SlingshotNode: SKShapeNode {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     /// The flasher under the plastic fires with the coil.
-    func fire(palette: Palette, reduceMotion: Bool) {
+    func fire(reduceMotion: Bool) {
         removeAllActions()
         run(.sequence([
             .run { [weak self] in self?.fillColor = .white },

@@ -10,9 +10,7 @@ final class MissionEngineTests: XCTestCase {
         engine = MissionEngine()
     }
 
-    func testTheCatalogIsOrderedAndEndsWithTheWizardMission() {
-        let orders = MissionEngine.catalog.map(\.order)
-        XCTAssertEqual(orders, orders.sorted())
+    func testTheCatalogEndsWithItsOnlyWizardMission() {
         XCTAssertEqual(MissionEngine.catalog.filter(\.isWizard).count, 1)
         XCTAssertTrue(MissionEngine.catalog.last?.isWizard == true)
     }

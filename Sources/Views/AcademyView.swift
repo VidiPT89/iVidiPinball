@@ -43,7 +43,7 @@ struct AcademyView: View {
                         .foregroundStyle(palette.textColor)
                         .accessibilityAddTraits(.isHeader)
                     Text(settings.t("academy.intro"))
-                        .font(Typography.body(14))
+                        .readable(14)
                         .foregroundStyle(palette.dimColor)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -75,15 +75,15 @@ struct AcademyView: View {
                         .background(Circle().fill(palette.surfaceRaisedColor))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(settings.t("drill.\(drill.rawValue).name"))
-                            .font(Typography.title(17))
+                            .readable(17, Typography.title)
                             .foregroundStyle(palette.textColor)
                         Text(settings.t("drill.\(drill.rawValue).skill"))
-                            .font(Typography.body(13))
+                            .readable(13)
                             .foregroundStyle(palette.dimColor)
                         Text(record.runs == 0
                              ? settings.t("academy.notTried")
-                             : settings.t("academy.best", record.bestSuccesses))
-                            .font(Typography.label(11))
+                             : settings.t("academy.best", record.bestSuccesses, record.successRate))
+                            .readable(11, Typography.label)
                             .foregroundStyle(palette.faintColor)
                     }
                     Spacer(minLength: 6)

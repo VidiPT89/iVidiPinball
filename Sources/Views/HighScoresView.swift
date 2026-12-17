@@ -10,7 +10,7 @@ struct HighScoresView: View {
             if settings.saved.highScores.isEmpty {
                 GlowCard {
                     Text(settings.t("highscores.empty"))
-                        .font(Typography.body(14))
+                        .readable(14)
                         .foregroundStyle(palette.dimColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -28,11 +28,25 @@ struct HighScoresView: View {
                 }
             }
 
-            SectionLabel(text: settings.t("highscores.stats"))
+            SectionLabel(text: settings.t("menu.puzzles"))
+            GlowCard {
+                VStack(spacing: 12) {
+                    statRow(settings.t("highscores.boards"),
+                            "\(PuzzleLibrary.boards.filter { settings.puzzleRecord($0.id) != nil }.count)"
+                            + "/\(PuzzleLibrary.boards.count)")
+                    statRow(settings.t("highscores.perfect"), "\(settings.perfectPuzzles)")
+                    statRow(settings.t("highscores.dailies"), "\(settings.dailiesSolved)")
+                    statRow(settings.t("highscores.streak"), "\(settings.dailyStreak)")
+                }
+            }
+
+            SectionLabel(text: settings.t("menu.play"))
             GlowCard {
                 VStack(spacing: 12) {
                     statRow(settings.t("highscores.games"),
                             "\(settings.saved.lifetime.gamesPlayed)")
+                    statRow(settings.t("highscores.average"),
+                            settings.saved.lifetime.averageScore.grouped)
                     statRow(settings.t("highscores.balls"),
                             "\(settings.saved.lifetime.ballsPlayed)")
                     statRow(settings.t("highscores.jackpots"),
@@ -62,7 +76,8 @@ struct HighScoresView: View {
                 Text(entry.score.grouped)
                     .font(Typography.score(16))
                     .foregroundStyle(palette.textColor)
-                Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                Text(entry.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted,
+                                                           locale: settings.locale)))
                     .font(Typography.label(10))
                     .foregroundStyle(palette.faintColor)
             }
@@ -87,7 +102,7 @@ struct HighScoresView: View {
     private func statRow(_ title: String, _ value: String) -> some View {
         HStack {
             Text(title)
-                .font(Typography.body(14))
+                .readable(14)
                 .foregroundStyle(palette.dimColor)
             Spacer()
             Text(value)
